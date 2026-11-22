@@ -1,6 +1,6 @@
 {
   "license": "PolyForm-Noncommercial-1.0.0; Required Notice: Copyright (c) 2026 Joshuah Rainstar",
-  "pin_note": "The WinForms converter's pin. gui_forms.tested_revision is the one place the GUI.Forms pin is written: the GUI.Forms main commit whose installed SDK (find_package GUIForms 0.6, Application component) the build uses, and whose installed ledgers (share/GUIForms/ledgers) tools/emit_member_table.py reads. The converter needs GUI.Forms' public model tools (gui_forms/automation/tools/model_tools.hpp), its public form document API (gui_forms/forms/form_documents.hpp) and its installed ledgers; the pin moves to the main commit that lands them.",
+  "pin_note": "The WinForms converter's pin. gui_forms.tested_revision is the one place the GUI.Forms pin is written: the GUI.Forms main commit whose installed SDK (find_package GUIForms 0.6, Application component) the build uses, and whose installed ledgers (share/GUIForms/ledgers) tools/emit_member_table.py reads. The converter needs GUI.Forms' public model tools (gui_forms/automation/tools/model_tools.hpp, written against GUI.Forms 511c6b4a5), its public form document API (gui_forms/forms/form_documents.hpp, proposed) and its installed ledgers (share/GUIForms/ledgers); the pin moves to the first main commit that holds all three.",
   "gui_forms": {
     "package": "GUIForms",
     "minimum": "0.6",

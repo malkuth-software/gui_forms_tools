@@ -78,6 +78,10 @@ ctest --test-dir build/theme-editor --output-on-failure
 ```
 
 SwiftEdit's code editor is consumed from a pinned SwiftEdit revision
-(`dependencies.json`, fetched by CMake), never copied. Pass
+(`dependencies.json`, fetched by CMake), never copied. Its highlighting is
+STXlib's (`stxlib::syntax`, through SwiftEdit's highlight layer): the sheet
+lexes as CSS (`.css`, `.theme.css`) and forms as XML (`.form`, `.control`),
+so the GUI.Forms SDK the build uses must carry an STXlib with
+`stxlib/syntax.hpp`. Pass
 `-DSWIFTEDIT_SOURCE_DIR=<checkout>` to use a local checkout; a checkout at
 another revision is used with a warning.

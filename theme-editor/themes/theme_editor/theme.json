@@ -1,0 +1,7 @@
+{
+  "format": "gui-forms-theme/1",
+  "name": "theme-editor",
+  "version": "1.0.0",
+  "engine": ">=0.3",
+  "sheet": {"path": "theme_editor.theme.css", "sha256": "349a5bab0068dea2b76ed96e1f8c5f84e4d0c931af6980a77827fe798af777fa"}
+}

@@ -1,0 +1,20 @@
+{
+  "pin_note": "The theme editor's pins. gui_forms.tested_revision is the one place the GUI.Forms pin is written: the GUI.Forms main commit whose installed SDK (find_package GUIForms 0.6, with its stx packages) the build uses; 0ebb04d65 is the commit SwiftEdit 0.4.227 and the other cp32 products were released against. swiftedit.revision is SwiftEdit's released commit (v0.4.227, 8a8cf68), the FetchContent GIT_TAG CMakeLists.txt reads.",
+  "swiftedit": {
+    "repository": "https://github.com/malkuth-software/swiftedit.git",
+    "revision": "8a8cf681b3f0594b19a73cd46ec0d22d31f4f4b8",
+    "provides": [
+      "swiftedit_highlight",
+      "swiftedit_code_editor"
+    ],
+    "module": "cmake/SwiftEditCodeEditor.cmake"
+  },
+  "gui_forms": {
+    "package": "GUIForms",
+    "minimum": "0.6",
+    "components": [
+      "Application"
+    ],
+    "tested_revision": "0ebb04d6577f5cfbf1f0cd8e171fca376431ed44"
+  }
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+     Required Notice: Copyright (c) 2026 Joshuah Rainstar -->
+<!-- Specimen page "Buttons and choices": the controls a theme styles first,
+   in their usual states, in cards that wrap to the stage's width (a flex
+   panel), so a narrow stage reflows them instead of cutting them off.
+   The theme editor shows the edited sheet on this page; clicking a
+   control while inspecting highlights the rules that style it. -->
+<panel xmlns="urn:gui-forms:form:1" id="specimen.choices">
+  <flex-panel id="specimen.choices.flow"
+      dock="fill"
+      padding="12"
+      style="flex-wrap: wrap; align-content: flex-start; align-items: flex-start; row-gap: 12px; column-gap: 12px">
+    <group-box id="specimen.choices.commands"
+        text="Commands"
+        bounds="0 0 336 160"
+        margin="0"
+        item-style="width: 336px; height: 160px; flex-shrink: 0">
+      <button id="specimen.ok" text="OK" bounds="16 32 96 32"/>
+      <button id="specimen.cancel" text="Cancel" bounds="120 32 96 32"/>
+      <button id="specimen.disabled" text="Unavailable" bounds="224 32 96 32" enabled="false"/>
+      <drop-down-button id="specimen.export" text="Export" bounds="16 76 128 32"/>
+      <link-label id="specimen.link" text="Learn more about themes" bounds="16 120 304 24"/>
+    </group-box>
+    <group-box id="specimen.choices.options"
+        text="Options"
+        bounds="0 0 336 160"
+        margin="0"
+        item-style="width: 336px; height: 160px; flex-shrink: 0">
+      <check-box id="specimen.check" text="Show line numbers" bounds="16 32 304 28" checked="true"/>
+      <check-box id="specimen.check.off" text="Wrap long lines" bounds="16 64 304 28"/>
+      <radio-button id="specimen.radio.light" text="Light" bounds="16 100 140 28" checked="true"/>
+      <radio-button id="specimen.radio.dark" text="Dark" bounds="164 100 140 28"/>
+    </group-box>
+    <group-box id="specimen.choices.switches"
+        text="Switches"
+        bounds="0 0 336 112"
+        margin="0"
+        item-style="width: 336px; height: 112px; flex-shrink: 0">
+      <toggle-switch id="specimen.switch.on" text="Save automatically" checked="true" on-text="On" off-text="Off" bounds="16 32 304 28"/>
+      <toggle-switch id="specimen.switch.off" text="Show hidden files" on-text="On" off-text="Off" bounds="16 68 304 28"/>
+    </group-box>
+    <group-box id="specimen.choices.status"
+        text="Status"
+        bounds="0 0 336 112"
+        margin="0"
+        item-style="width: 336px; height: 112px; flex-shrink: 0">
+      <label id="specimen.inbox.caption" text="Inbox" bounds="16 36 72 24"/>
+      <badge id="specimen.inbox" count="3" accessible-name="3 unread messages" bounds="92 38 48 20"/>
+      <label id="specimen.ring.caption" text="Progress" bounds="160 36 80 24"/>
+      <progress-ring id="specimen.ring" accessible-name="Forty percent" value="40" bounds="248 28 64 64"/>
+    </group-box>
+    <group-box id="specimen.choices.messages"
+        text="Messages"
+        bounds="0 0 336 112"
+        margin="0"
+        item-style="width: 336px; height: 112px; flex-shrink: 0">
+      <info-banner id="specimen.banner" severity="information" title="Theme compiled" message="The sheet is shown on the specimen." bounds="16 30 304 66"/>
+    </group-box>
+  </flex-panel>
+</panel>

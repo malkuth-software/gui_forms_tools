@@ -119,8 +119,9 @@ ConverterToolReply run_preview(const PreviewRequest& request, const FormsSchema&
     const std::string file = request.file.empty() ? std::string("form.form") : request.file;
     const std::string document = without_bindings(request.document);
     DocumentDiagnostics diagnostics{};
-    const std::unique_ptr<Window> loaded = load_document_window(file, document, schema, diagnostics);
-    if (loaded == nullptr) {
+    // Declared before the attachment, which ends first; it owns the window.
+    const gui_forms::FormDocumentWindow loaded = load_document_window(file, document, schema, diagnostics);
+    if (loaded.window() == nullptr) {
         ConverterToolReply reply{};
         reply.text = "the document did not load\n";
         std::string listed = "[";
@@ -133,7 +134,7 @@ ConverterToolReply run_preview(const PreviewRequest& request, const FormsSchema&
         reply.json = "{\"problem\":\"the document did not load\",\"diagnostics\":" + listed + "]}";
         return reply;
     }
-    Window& window = *loaded;
+    Window& window = *loaded.window();
     window.set_active(true);
     std::optional<WindowCapture> capture{};
     {

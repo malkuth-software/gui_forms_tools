@@ -7,7 +7,7 @@
 
 #include "form_documents.hpp"
 
-#include "gui_forms/forms/form_documents.hpp"
+#include "gui_forms/forms.hpp"
 
 #include <string_view>
 

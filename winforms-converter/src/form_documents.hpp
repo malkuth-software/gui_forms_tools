@@ -13,17 +13,12 @@
 // registry schema, so the converter's tables do not borrow from GUI.Forms.
 
 #include "gui_forms/binding/value/binding_value.hpp"
+#include "gui_forms/forms.hpp"
 
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
-
-namespace gui_forms {
-class Window;
-class FormDocumentSchema;
-} // namespace gui_forms
 
 namespace winforms_converter {
 
@@ -81,13 +76,13 @@ struct DocumentDiagnostics final {
                                        DocumentDiagnostics& diagnostics);
 
 // The window `document` describes, loaded with no model (a `<bind>` is
-// refused; form_preview blanks them), or null with the reasons appended to
-// `diagnostics`. UI thread, inside an Application. Linked from
-// form_documents_window.cpp, which needs the Application library.
-[[nodiscard]] std::unique_ptr<gui_forms::Window> load_document_window(std::string_view file,
-                                                                      std::string_view document,
-                                                                      const FormsSchema& schema,
-                                                                      DocumentDiagnostics& diagnostics);
+// refused; form_preview blanks them), with the load's reasons appended to
+// `diagnostics`; its window() is null when the load was refused. The
+// window lives as long as the returned value. UI thread, inside an
+// Application. Linked from form_documents_window.cpp.
+[[nodiscard]] gui_forms::FormDocumentWindow load_document_window(std::string_view file, std::string_view document,
+                                                                 const FormsSchema& schema,
+                                                                 DocumentDiagnostics& diagnostics);
 
 // The form language's fixed names: the root's type and the document
 // namespace.

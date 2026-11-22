@@ -4,12 +4,10 @@
 #include "form_documents.hpp"
 #include "form_documents_internal.hpp"
 
-// Written against GUI.Forms' public form document API (requested of
-// GUI.Forms with the converter's move; see README.md, "GUI.Forms seam"):
-// the registry's schema with each type's property descriptors and
-// interactions, and a document's check with the form compiler's
-// diagnostics.
-#include "gui_forms/forms/form_documents.hpp"
+// GUI.Forms' public form documents (gui_forms/forms.hpp): the registry's
+// schema with each type's property descriptors and interactions, and a
+// document's check with the form compiler's diagnostics.
+#include "gui_forms/forms.hpp"
 
 #include <cstddef>
 #include <string>
@@ -38,7 +36,7 @@ namespace {
     schema.source = &source;
     schema.types.reserve(static_cast<std::size_t>(source.type_count()));
     for (stxlib::usize index = 0; index < source.type_count(); ++index) {
-        const gui_forms::FormDocumentType& type = source.type(index);
+        const gui_forms::FormDocumentType type = source.type(index);
         SchemaType made{};
         made.name = text_of(type.name());
         made.holds_children = type.holds_children();
@@ -55,7 +53,7 @@ namespace {
 } // namespace
 
 const FormsSchema& registry_schema() {
-    static const FormsSchema* const schema = new FormsSchema(copied_schema(gui_forms::registry_form_document_schema()));
+    static const FormsSchema* const schema = new FormsSchema(copied_schema(gui_forms::FormDocumentSchema::registry()));
     return *schema;
 }
 
@@ -73,7 +71,7 @@ std::size_t DocumentDiagnostics::warning_count() const noexcept {
 void append_document_check(const gui_forms::FormDocumentCheck& check, std::string_view file,
                            DocumentDiagnostics& diagnostics) {
     for (stxlib::usize index = 0; index < check.count(); ++index) {
-        const gui_forms::FormDocumentDiagnostic& found = check.diagnostic(index);
+        const gui_forms::FormDocumentDiagnostic found = check.diagnostic(index);
         DocumentDiagnostic record{};
         record.file = std::string(file);
         record.line = static_cast<std::size_t>(found.line);
@@ -91,7 +89,7 @@ void append_document_check(const gui_forms::FormDocumentCheck& check, std::strin
 bool check_form_document(std::string_view file, std::string_view document, const FormsSchema& schema,
                          DocumentDiagnostics& diagnostics) {
     const gui_forms::FormDocumentSchema& source =
-        schema.source != nullptr ? *schema.source : gui_forms::registry_form_document_schema();
+        schema.source != nullptr ? *schema.source : gui_forms::FormDocumentSchema::registry();
     const gui_forms::FormDocumentCheck check =
         gui_forms::check_form_document(source, file.data(), file.size(), document.data(), document.size());
     append_document_check(check, file, diagnostics);

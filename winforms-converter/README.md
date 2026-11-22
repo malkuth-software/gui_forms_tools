@@ -77,11 +77,12 @@ The tools support this loop:
 ## GUI.Forms seam
 
 The converter reads GUI.Forms' public headers only. Everything it needs of
-GUI.Forms' form language goes through one file,
-[src/form_documents.hpp](src/form_documents.hpp): the registry schema a
-document may name, a document's compiler diagnostics, and a window loaded
-from a document for the preview. When GUI.Forms' form document API changes,
-only `form_documents.cpp` and `form_documents_window.cpp` follow it.
+GUI.Forms' form language comes from GUI.Forms' form documents
+(`gui_forms/forms.hpp`: the registry schema, a document's check with the
+form compiler's diagnostics, and a document loaded into a window) through
+one file, [src/form_documents.hpp](src/form_documents.hpp). When that API
+changes, only `form_documents.cpp` and `form_documents_window.cpp` follow
+it.
 
 ## What it reads
 

@@ -80,6 +80,17 @@ void ThemeEditorView::initialize_control_tree() {
     open_ = make_button("theme-editor.open", "&Open...", Action::open);
     compile_ = make_button("theme-editor.compile", "&Compile", Action::compile);
     (*compile_).tool_tip_text = "Check whether the sheet is legal and show it on the specimen";
+    base_choices_ = theme_base_choices();
+    base_picker_ = gf::make_control<gf::ComboBox>(gf::StableId("theme-editor.base"));
+    std::vector<std::string> titles{};
+    titles.reserve(base_choices_.size());
+    for (const ThemeBaseChoice &choice : base_choices_)
+        titles.push_back(choice.title);
+    (*base_picker_).maximum_drop_down_items = titles.size();
+    (*base_picker_).items = std::move(titles);
+    (*base_picker_).tool_tip_text = "The theme the sheet compiles onto: none, GUI.Theme, or another registered theme";
+    show_base();
+    subscriptions_.push_back((*base_picker_).selected_index_changed().subscribe(*this, BaseListener{observe()}));
     verdict_label_ = gf::make_control<gf::Label>(gf::StableId("theme-editor.verdict"));
     (*verdict_label_).use_mnemonic = false;
     (*verdict_label_).classes = std::vector<std::string>{"verdict"};
@@ -94,7 +105,7 @@ void ThemeEditorView::initialize_control_tree() {
     (*preview_pane_).dock = gf::DockStyle::fill;
     (*(*split_).first_panel()).add_child(preview_pane_);
     editor_pane_ = gf::make_control<EditorPane>(gf::StableId("theme-editor.editor"));
-    (*editor_pane_).set_parts(open_, compile_, verdict_label_, code_);
+    (*editor_pane_).set_parts(open_, compile_, base_picker_, verdict_label_, code_);
     (*editor_pane_).dock = gf::DockStyle::fill;
     (*(*split_).second_panel()).add_child(editor_pane_);
     add_child(split_);
@@ -134,6 +145,45 @@ void ThemeEditorView::ChangeListener::operator()() const {
     const std::shared_ptr<ThemeEditorView> target = owner.lock();
     if (target)
         (*target).refresh_verdict_label();
+}
+
+void ThemeEditorView::BaseListener::operator()(stxlib::Optional<std::size_t> index) const {
+    const std::shared_ptr<ThemeEditorView> target = owner.lock();
+    if (target)
+        (*target).base_picked(index);
+}
+
+void ThemeEditorView::show_base() {
+    if (!base_picker_)
+        return;
+    std::size_t index = base_choices_.size();
+    for (std::size_t slot = 0U; slot < base_choices_.size(); ++slot) {
+        if (base_choices_[slot] == base_)
+            index = slot;
+    }
+    showing_base_ = true;
+    (*base_picker_).selected_index = index < base_choices_.size() ? stxlib::Optional<std::size_t>::of(index)
+                                                                 : stxlib::Optional<std::size_t>::none();
+    showing_base_ = false;
+}
+
+void ThemeEditorView::base_picked(stxlib::Optional<std::size_t> index) {
+    const std::size_t *const slot = index.value();
+    if (showing_base_ || slot == nullptr || *slot >= base_choices_.size())
+        return;
+    try {
+        base_ = base_choices_[*slot];
+        static_cast<void>(compile());
+        report("The sheet compiles onto " + base_.title + ".");
+    } catch (const std::exception &failure) {
+        report_error(failure);
+    }
+}
+
+void ThemeEditorView::choose_base(const ThemeBaseChoice &base) {
+    base_ = base;
+    show_base();
+    static_cast<void>(compile());
 }
 
 void ThemeEditorView::act(Action action, std::size_t page) {
@@ -183,6 +233,9 @@ void ThemeEditorView::open_file(const std::filesystem::path &path) {
     path_ = path;
     file_name_ = utf8_of(path.filename());
     (*code_).load(text, file_name_);
+    // A theme manifest names no base, so an opened sheet stands alone.
+    base_ = standing_alone();
+    show_base();
     static_cast<void>(compile());
 }
 
@@ -212,7 +265,7 @@ void ThemeEditorView::save_to(const std::filesystem::path &path) {
 const SheetVerdict &ThemeEditorView::compile() {
     gf::ApplicationResources &resources = compile_resources();
     const std::string path = sheet_path();
-    SheetVerdict verdict = compile_sheet(resources, path, (*code_).text());
+    SheetVerdict verdict = compile_sheet(resources, path, (*code_).text(), base_);
     (*code_).set_diagnostics(verdict.diagnostics, hl::ColumnUnit::unicode_scalar);
     if (verdict.legal)
         (*stage_).apply_theme(verdict.theme);
@@ -246,7 +299,8 @@ std::size_t ThemeEditorView::inspect(const gf::Control::Ptr &control) {
     const std::size_t count = (*code_).document().rules().items().size();
     std::string line = name + ": " + std::to_string(count) + (count == 1U ? " rule styles it" : " rules style it");
     if (count == 0U)
-        line += " (the base theme alone)";
+        line += base_.kind == BaseKind::none ? " (no base: the engine's defaults)"
+                                             : " (the base, " + base_.title + ", alone)";
     if (stale())
         line += "; edited since the last Compile, so compile again to refresh";
     report(line + ".");

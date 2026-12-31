@@ -56,6 +56,7 @@ add_library(theme_editor_core STATIC
   src/png_writer.cpp
   src/capture_sheet.cpp
   src/sheet_compiler.cpp
+  src/theme_base.cpp
   src/specimen_stage.cpp
   src/screencap.cpp
   src/editor_panes.cpp

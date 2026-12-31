@@ -55,7 +55,8 @@ int run_palette(std::span<const std::string_view> arguments) {
     if (request == nullptr) {
         std::cerr << "Theme editor palette: " << parsed.message() << '\n'
                   << "Usage: theme-editor --palette <sheet-or-theme> --out <dir> [--scheme light|dark|both] "
-                     "[--scale 1,2] [--states all|<name>,...] [--fonts <dir>]\n";
+                     "[--scale 1,2] [--states all|<name>,...] [--fonts <dir>] "
+                     "[--base none|depth|color|<theme id>]\n";
         return theme_editor::palette_exit_arguments;
     }
     const theme_editor::PaletteReport report = theme_editor::generate_palette(*request);

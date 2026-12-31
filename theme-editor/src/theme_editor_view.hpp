@@ -12,7 +12,10 @@
 //    in the text, and the caret moves to the first.
 // 2. Compile says whether the sheet is legal; its findings are marked in the
 //    text (F8 steps through them) and a legal sheet is shown on the specimen
-//    at once.
+//    at once. The base picker beside Compile chooses what the sheet compiles
+//    onto (theme_base.hpp): a new sheet starts on GUI.Theme Depth, a sheet
+//    opened from a file stands alone, and a change compiles again, so the
+//    specimen and the rule provenance follow it.
 // 3. Save, undo, redo, search and find are on the editor's bar.
 // Captures (screencap.hpp) are for automated use: the screenshot run
 // (--screenshots) and a hidden command, Ctrl+Shift+F12, which writes every
@@ -52,11 +55,20 @@ public:
     // std::runtime_error and changes nothing. Compiles it.
     void open_file(const std::filesystem::path &path);
     // Puts `text` in the editor as `file_name` (untitled when empty), as if
-    // opened but not yet a file (Save asks where), and compiles it.
+    // opened but not yet a file (Save asks where), and compiles it on the
+    // base chosen now.
     void open_text(std::string_view text, std::string_view file_name);
     // Writes the text to `path` and marks it saved; the path is remembered.
     void save_to(const std::filesystem::path &path);
     [[nodiscard]] const std::filesystem::path &path() const noexcept { return path_; }
+
+    // The base the sheet compiles onto, and the picker's choices (from the
+    // registry, theme_base_choices()).
+    [[nodiscard]] const ThemeBaseChoice &base() const noexcept { return base_; }
+    [[nodiscard]] const std::vector<ThemeBaseChoice> &base_choices() const noexcept { return base_choices_; }
+    // Chooses `base` (the picker shows it) and compiles again.
+    void choose_base(const ThemeBaseChoice &base);
+    [[nodiscard]] std::shared_ptr<gui_forms::ComboBox> base_picker() const noexcept { return base_picker_; }
 
     // Compiles the text (the Compile button) and returns the verdict.
     const SheetVerdict &compile();
@@ -121,6 +133,10 @@ private:
         std::weak_ptr<ThemeEditorView> owner{};
         void operator()() const;
     };
+    struct BaseListener {
+        std::weak_ptr<ThemeEditorView> owner{};
+        void operator()(stxlib::Optional<std::size_t> index) const;
+    };
 
     [[nodiscard]] std::weak_ptr<ThemeEditorView> observe();
     std::shared_ptr<gui_forms::Button> make_button(const char *id, const char *label, Action action,
@@ -136,6 +152,10 @@ private:
     // the view makes on first use and keeps.
     [[nodiscard]] gui_forms::ApplicationResources &compile_resources();
     void refresh_verdict_label();
+    // Shows `base_` in the picker without compiling.
+    void show_base();
+    // The picker's choice, as the user made it.
+    void base_picked(stxlib::Optional<std::size_t> index);
     void report(const std::string &message);
     void report_error(const std::exception &failure);
     // One step of the screenshot run; returns false when the run is over.
@@ -158,7 +178,13 @@ private:
     std::shared_ptr<gui_forms::Label> info_{};
     std::shared_ptr<gui_forms::Button> open_{};
     std::shared_ptr<gui_forms::Button> compile_{};
+    std::shared_ptr<gui_forms::ComboBox> base_picker_{};
     std::shared_ptr<gui_forms::Label> verdict_label_{};
+    std::vector<ThemeBaseChoice> base_choices_{};
+    ThemeBaseChoice base_{new_sheet_base()};
+    // Set while the view itself moves the picker, so its change does not
+    // compile a second time.
+    bool showing_base_{};
     std::shared_ptr<swiftedit::CodeEditor> code_{};
     // The divider and its two sides; the panes own the controls above
     // through the control tree.

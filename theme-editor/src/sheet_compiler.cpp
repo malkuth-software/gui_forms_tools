@@ -64,15 +64,15 @@ std::string SheetVerdict::summary() const {
 }
 
 SheetVerdict compile_sheet(gf::ApplicationResources &resources, std::string_view sheet_path,
-                           std::string_view sheet_bytes) {
+                           std::string_view sheet_bytes, const ThemeBaseChoice &base) {
     const gf::ThemePackage package = preview_package(sheet_path, sheet_bytes);
-    SheetVerdict verdict = compile_package(resources, package, sheet_path);
+    SheetVerdict verdict = compile_package(resources, package, sheet_path, base);
     verdict.compiled_text = std::string(sheet_bytes);
     return verdict;
 }
 
 SheetVerdict compile_package(gf::ApplicationResources &resources, const gf::ThemePackage &package,
-                             std::string_view sheet_path) {
+                             std::string_view sheet_path, const ThemeBaseChoice &base) {
     SheetVerdict verdict{};
     for (const gf::ThemePackageFile &file : package.files) {
         if (file.path == sheet_path)
@@ -83,6 +83,7 @@ SheetVerdict compile_package(gf::ApplicationResources &resources, const gf::Them
     gf::ThemeCompileOptions options{};
     options.controls = gf::stock_control_anatomies();
     options.effects = &gf::built_in_effect_registry();
+    apply_base(base, options);
     const gf::ThemeCompileResult result = resources.compile_theme_packages(packages, library, options);
     verdict.legal = result.succeeded();
     if (verdict.legal)

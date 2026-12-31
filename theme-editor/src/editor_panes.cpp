@@ -14,6 +14,7 @@ constexpr double inspect_width = 90.0;
 constexpr double page_button_width = 150.0;
 constexpr double open_width = 90.0;
 constexpr double compile_width = 100.0;
+constexpr double base_width = 180.0;
 
 } // namespace
 
@@ -62,13 +63,16 @@ void PreviewPane::on_paint(gf::Painter &painter, gf::Rect) {
 EditorPane::EditorPane(gf::StableId id) : Control(std::move(id)) {}
 
 void EditorPane::set_parts(std::shared_ptr<gf::Button> open, std::shared_ptr<gf::Button> compile,
-                           std::shared_ptr<gf::Label> verdict, std::shared_ptr<swiftedit::CodeEditor> code) {
+                           std::shared_ptr<gf::ComboBox> base, std::shared_ptr<gf::Label> verdict,
+                           std::shared_ptr<swiftedit::CodeEditor> code) {
     open_ = std::move(open);
     compile_ = std::move(compile);
+    base_ = std::move(base);
     verdict_ = std::move(verdict);
     code_ = std::move(code);
     add_child(open_);
     add_child(compile_);
+    add_child(base_);
     add_child(verdict_);
     add_child(code_);
 }
@@ -82,6 +86,8 @@ void EditorPane::arrange(gf::Rect bounds) {
     x += open_width + gap;
     set_child_layout(compile_, {x, button_top, compile_width, button_height});
     x += compile_width + gap;
+    set_child_layout(base_, {x, button_top, base_width, button_height});
+    x += base_width + gap;
     set_child_layout(verdict_, {x, button_top + 4.0, std::max(0.0, bounds.width - x - 8.0), button_height - 4.0});
     set_child_layout(code_, {0.0, pane_bar_height, bounds.width, std::max(0.0, bounds.height - pane_bar_height)});
 }

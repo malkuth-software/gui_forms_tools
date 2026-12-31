@@ -3,7 +3,8 @@
 #pragma once
 // The Compile button's work: the edited sheet is wrapped in a one-sheet theme
 // package (a manifest naming it with its SHA-256), compiled by GUI.Forms'
-// theme compiler onto GUI.Theme (the default base) with the stock control types and
+// theme compiler onto the chosen base (theme_base.hpp: none, GUI.Theme Depth
+// or Color, or another registered theme) with the stock control types and
 // built-in effects, and the verdict, findings and compiled theme come back.
 //
 // A legal sheet compiles to a theme the specimen shows at once, so what the
@@ -11,6 +12,7 @@
 // rules affect this control". Warnings drop single items and still compile;
 // any error refuses the sheet.
 #include "code_editor/code_editor.hpp"
+#include "theme_base.hpp"
 #include <gui_forms/gui_forms.hpp>
 #include <memory>
 #include <string>
@@ -49,16 +51,18 @@ struct SheetVerdict final {
     [[nodiscard]] std::string summary() const;
 };
 
-// Compiles `sheet_bytes` as `sheet_path` into `resources` (the
+// Compiles `sheet_bytes` as `sheet_path` onto `base` into `resources` (the
 // application's, so the theme's images belong to its windows). On the UI
 // thread. Never throws for a bad sheet: an illegal one is a verdict.
 [[nodiscard]] SheetVerdict compile_sheet(gui_forms::ApplicationResources &resources, std::string_view sheet_path,
-                                         std::string_view sheet_bytes);
+                                         std::string_view sheet_bytes, const ThemeBaseChoice &base);
 // Compiles a whole theme package (a manifest and its files, as a theme
 // directory holds them) the same way, its findings placed in `sheet_path`
 // (the package's sheet). `compiled_text` is that sheet's bytes when the
-// package holds it.
+// package holds it. A package with its own floor stands on it whatever
+// `base` is.
 [[nodiscard]] SheetVerdict compile_package(gui_forms::ApplicationResources &resources,
-                                           const gui_forms::ThemePackage &package, std::string_view sheet_path);
+                                           const gui_forms::ThemePackage &package, std::string_view sheet_path,
+                                           const ThemeBaseChoice &base);
 
 } // namespace theme_editor

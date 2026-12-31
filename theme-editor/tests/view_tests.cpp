@@ -274,6 +274,43 @@ void verify_theme_package() {
     check(created.findings.empty(), "The theme editor's theme package compiles without a warning");
 }
 
+// The base picker: its choices are none, Depth, Color and every other theme
+// the registry lists, in that order; a new sheet is on Depth and an opened
+// one stands alone; each choice compiles a sheet that needs no base, and the
+// specimen wears the result.
+void verify_base_picker() {
+    const std::shared_ptr<te::ThemeEditorView> view =
+        gf::make_control<te::ThemeEditorView>(gf::StableId("tests.view.base"));
+    gf::Window window(view, {1280, 800});
+    window.perform_layout();
+    const std::vector<te::ThemeBaseChoice> &choices = (*view).base_choices();
+    check(choices.size() >= 3U && choices[0].kind == te::BaseKind::none && choices[1].kind == te::BaseKind::depth &&
+              choices[2].kind == te::BaseKind::color,
+          "The picker offers none, Depth and Color first");
+    for (const gf::BuiltInTheme &theme : gf::built_in_themes()) {
+        bool offered = theme.familiar == stxlib::Optional<gf::FamiliarTheme>::of(gf::FamiliarTheme::gui_theme);
+        for (const te::ThemeBaseChoice &choice : choices)
+            offered = offered || (choice.kind == te::BaseKind::registered && choice.id == theme.id);
+        check(offered, "The picker offers every registered theme: " + std::string(theme.id));
+    }
+    const std::shared_ptr<gf::ComboBox> picker = (*view).base_picker();
+    check(picker && (*picker).items.read().size() == choices.size(), "The picker lists every choice once");
+    check((*view).base() == te::new_sheet_base(), "A new sheet starts on GUI.Theme Depth");
+    (*view).open_text("button { opacity: 0.9 }\n", "standalone.theme.css");
+    for (const te::ThemeBaseChoice &choice : choices) {
+        (*view).choose_base(choice);
+        const te::SheetVerdict &verdict = *(*view).verdict();
+        check(verdict.legal && verdict.theme && (*(*view).stage()).theme_override() == verdict.theme,
+              "The specimen wears the sheet on " + choice.title);
+    }
+    const std::filesystem::path path = scratch_directory() / "standalone.theme.css";
+    (*view).save_to(path);
+    (*view).choose_base(te::new_sheet_base());
+    (*view).open_file(path);
+    check((*view).base().kind == te::BaseKind::none, "An opened sheet stands alone");
+    std::filesystem::remove(path);
+}
+
 int main() {
     try {
         verify_theme_package();
@@ -282,6 +319,7 @@ int main() {
         verify_refused_sheet();
         verify_stage_pages_and_hits();
         verify_save_and_capture();
+        verify_base_picker();
         std::cout << "Theme editor view tests passed\n";
         return 0;
     } catch (const std::exception &failure) {

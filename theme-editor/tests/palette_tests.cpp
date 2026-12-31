@@ -47,6 +47,7 @@ void verify_arguments() {
           "Both schemes by default, light first");
     check(request.scales.size() == 1U && request.scales[0] == 1.0 && request.states.empty(),
           "Scale 1 and every state by default");
+    check(request.base == te::standing_alone(), "An opened sheet stands alone by default");
     const te::PaletteArguments chosen = parse({"--palette", "theme", "--out", "out", "--scheme", "dark", "--scale",
                                                "1,2,2", "--states", "hot,pressed", "--fonts", "fonts"});
     check(chosen.accepted(), "Every option together is accepted");
@@ -60,6 +61,17 @@ void verify_arguments() {
     check(!parse({"--palette", "a", "--out", "o", "--scale", "x"}).accepted(), "A scale that is no number is refused");
     check(!parse({"--palette", "a", "--out", "o", "--colour"}).accepted(), "An unknown option is refused");
     check(!parse({"--palette", "a", "--out"}).accepted(), "An option without its value is refused");
+    // Every base the picker offers is a word --base takes.
+    for (const te::ThemeBaseChoice &choice : te::theme_base_choices()) {
+        const std::string word = choice.kind == te::BaseKind::none    ? std::string("none")
+                                 : choice.kind == te::BaseKind::depth ? std::string("depth")
+                                 : choice.kind == te::BaseKind::color ? std::string("color")
+                                                                      : std::string(choice.id);
+        const te::PaletteArguments based = parse({"--palette", "a", "--out", "o", "--base", word});
+        check(based.accepted() && (*based.request()).base == choice, "--base " + word + " chooses " + choice.title);
+    }
+    check(!parse({"--palette", "a", "--out", "o", "--base", "no-such-theme"}).accepted(),
+          "A base the registry does not hold is refused");
     const te::PaletteArguments every = parse({"--palette", "a", "--out", "o", "--states", "all"});
     check(every.accepted() && (*every.request()).states.empty(), "--states all draws every state");
 }
@@ -88,6 +100,8 @@ void verify_completeness() {
     request.out = directory / "palette";
     request.schemes.push_back(gf::ColourScheme::light);
     request.scales.push_back(1.0);
+    // The sheets are written for a new sheet's base, GUI.Theme Depth.
+    request.base = te::new_sheet_base();
     // No font directory: the faces come from GUI.Forms' embedded font pack.
     const te::PaletteReport report = te::generate_palette(request);
     for (const std::string &problem : report.problems)
@@ -142,6 +156,8 @@ void verify_refusal() {
     request.out = directory / "palette";
     request.schemes.push_back(gf::ColourScheme::light);
     request.scales.push_back(1.0);
+    // The sheets are written for a new sheet's base, GUI.Theme Depth.
+    request.base = te::new_sheet_base();
     // No font directory: the faces come from GUI.Forms' embedded font pack.
     const te::PaletteReport report = te::generate_palette(request);
     check(report.exit_code == te::palette_exit_refused && !report.problems.empty() && report.records.empty(),

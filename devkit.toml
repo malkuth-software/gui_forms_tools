@@ -15,10 +15,11 @@
 repository = "malkuth-software/gui_forms"
 major = 1
 minimum = "1.0.6"
-# GUI.Forms main on 2026-12-31 (the merge of #579), the API both tools were
-# ported to. GUI.Forms gains API without a version bump, so the version floor
-# alone would admit an older build.
-minimum_revision = "3d80308c7aa2749c7bbf84540775d323c10ed58d"
+# The GUI.Forms commit that adds ThemeCompileOptions::base_theme and
+# bare_base, which the theme editor's base picker uses. GUI.Forms gains API
+# without a version bump, so the version floor alone would admit an older
+# build.
+minimum_revision = "e0b68f5ed9f9333edd88e26546bfb7f8aad334af"
 # "main": the newest build-<sha> pre-release carrying every platform's SDK and
 # cache; "stable": the newest v<major>.* release.
 channel = "main"

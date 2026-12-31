@@ -7,8 +7,8 @@
 //
 // PreviewPane, the left side: the Inspect box and the page buttons in its
 // bar, the specimen below, and the status line under it.
-// EditorPane, the right side: Open, Compile and the verdict in its bar, the
-// rule text (gfedit's CodeEditor) below.
+// EditorPane, the right side: Open, Compile, the base picker and the verdict
+// in its bar, the rule text (gfedit's CodeEditor) below.
 //
 // The panes own their children through the control tree; the view keeps
 // shared handles to the same controls to act on them.
@@ -27,7 +27,7 @@ inline constexpr double pane_info_height = 24.0;
 // and two page buttons) and one specimen card; the editor its bar's buttons
 // and a readable line of rules.
 inline constexpr double preview_minimum_width = 430.0;
-inline constexpr double editor_minimum_width = 360.0;
+inline constexpr double editor_minimum_width = 400.0;
 
 class PreviewPane final : public gui_forms::Control {
 public:
@@ -51,13 +51,15 @@ public:
     explicit EditorPane(gui_forms::StableId id);
     // Adds the parts as children, in tab order.
     void set_parts(std::shared_ptr<gui_forms::Button> open, std::shared_ptr<gui_forms::Button> compile,
-                   std::shared_ptr<gui_forms::Label> verdict, std::shared_ptr<swiftedit::CodeEditor> code);
+                   std::shared_ptr<gui_forms::ComboBox> base, std::shared_ptr<gui_forms::Label> verdict,
+                   std::shared_ptr<swiftedit::CodeEditor> code);
     void arrange(gui_forms::Rect bounds) override;
     void on_paint(gui_forms::Painter &painter, gui_forms::Rect damage) override;
 
 private:
     std::shared_ptr<gui_forms::Button> open_{};
     std::shared_ptr<gui_forms::Button> compile_{};
+    std::shared_ptr<gui_forms::ComboBox> base_{};
     std::shared_ptr<gui_forms::Label> verdict_{};
     std::shared_ptr<swiftedit::CodeEditor> code_{};
 };

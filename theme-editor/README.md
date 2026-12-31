@@ -7,12 +7,18 @@ A GUI.Forms theme-sheet editor:
   theme's rule provenance: the winning rule per field), and moves the caret
   to the first. F8 stepping through the findings comes from gfedit's code
   editor.
-- **Compile.** The button above the rule text compiles the sheet over
-  GUI.Theme (GUI.Forms' default base) with the stock anatomies and built-in
-  effects, says whether
-  it is legal, marks each finding in the text, and shows a legal sheet on
-  the specimen (a theme override on the specimen only; the editor keeps its
-  own theme).
+- **Compile.** The button above the rule text compiles the sheet onto the
+  chosen base with the stock anatomies and built-in effects, says whether it
+  is legal, marks each finding in the text, and shows a legal sheet on the
+  specimen (a theme override on the specimen only; the editor keeps its own
+  theme).
+- **The base.** The picker beside Compile chooses what the sheet compiles
+  onto: none (the sheet stands alone, over the engine's defaults), GUI.Theme
+  Depth, GUI.Theme Color, or any other theme GUI.Forms' registry lists
+  (`built_in_themes()`), Classic among them. A new sheet starts on Depth. A
+  sheet opened from a file stands alone, since a theme manifest names no
+  base. Changing the base compiles again, so the specimen and the rule
+  highlights follow it.
 - **The small bar.** Save, undo, redo, search and find are the code editor's
   own bar (Ctrl+S saves; an untitled sheet asks where).
 - **The divider.** Drag the divider between the specimen and the rule
@@ -25,8 +31,9 @@ A GUI.Forms theme-sheet editor:
   window's scale. There are no capture buttons.
 - **The palette, one call, no window.** `theme-editor --palette
   <sheet-or-theme> --out <dir> [--scheme light|dark|both] [--scale 1,2]
-  [--states all|<name>,...] [--fonts <dir>]` compiles the sheet (or a theme
-  package directory) and exits non-zero with its findings when it is
+  [--states all|<name>,...] [--fonts <dir>] [--base none|depth|color|<theme
+  id>]` compiles the sheet (or a theme package directory) onto the base
+  `--base` names, none by default, and exits non-zero with its findings when it is
   refused; otherwise it draws every stock control GUI.Forms registers
   (`stock_control_anatomies()`, never hand-made forms) in every state its
   anatomy declares, in each scheme and scale, through GUI.Forms' windowless
@@ -57,6 +64,7 @@ nag.
 | `src/editor_panes.*` | The divider's two sides: the preview and the rule text |
 | `src/specimen_stage.*` | The specimen pages (`forms/specimen_*.form`) and hit testing |
 | `src/sheet_compiler.*` | The preview package and the Compile verdict |
+| `src/theme_base.*` | The bases a sheet compiles onto, from the registry |
 | `src/screencap.*`, `src/capture_sheet.*` | Captures, the contact sheet layout and composition |
 | `src/palette.*` | The windowless palette: arguments, captures, sheets and manifest |
 | `src/png_writer.*` | Captures to PNG through stx_png (the hosts' encoder) |

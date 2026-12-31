@@ -656,6 +656,12 @@ PaletteArguments parse_palette_arguments(std::span<const std::string_view> argum
             if (request.scales.empty())
                 return PaletteArguments::refused("--scale needs at least one scale");
             scales_given = true;
+        } else if (option == "--base") {
+            const std::optional<ThemeBaseChoice> base = base_named(value);
+            if (!base)
+                return PaletteArguments::refused("--base is none, depth, color or a registered theme's id, not " +
+                                                 std::string(value));
+            request.base = *base;
         } else if (option == "--states") {
             request.states.clear();
             if (value != "all")
@@ -710,7 +716,7 @@ PaletteReport generate_palette(const PaletteRequest &request) {
         return report;
     }
     const std::shared_ptr<gf::ApplicationResources> resources = std::make_shared<gf::ApplicationResources>();
-    const SheetVerdict verdict = compile_package(*resources, source.package, source.sheet_path);
+    const SheetVerdict verdict = compile_package(*resources, source.package, source.sheet_path, request.base);
     for (const gf::ThemeCompileDiagnostic &finding : verdict.findings) {
         std::ostringstream line{};
         line << finding.code << ' ' << finding.file << ':' << finding.line << ':' << finding.column << ' '

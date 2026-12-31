@@ -8,12 +8,17 @@
 //
 //   theme-editor --palette <sheet-or-theme> --out <dir> [--scheme light|dark|both]
 //                [--scale 1,2] [--states all|<name>,<name>...] [--fonts <dir>]
+//                [--base none|depth|color|<theme id>]
 //
 // <sheet-or-theme> is a theme sheet (a .css file, compiled as the Compile
 // button compiles it) or a theme package directory (theme.json and its
 // files). The defaults are both schemes, scale 1 and every state. --fonts
 // names a directory of the bundled faces (GUI.Forms' assets/fonts) to draw
-// with in place of the font pack compiled into GUI.Forms.
+// with in place of the font pack compiled into GUI.Forms. --base names the
+// base the sheet compiles onto (theme_base.hpp): `none` by default, as an
+// opened sheet stands alone; `depth` or `color` for GUI.Theme; or the id of
+// a registered theme. A package with its own floor stands on it whatever
+// the base.
 //
 // Completeness: the controls come from gui_forms::stock_control_anatomies()
 // (the registry's control schema) and their states from each anatomy's
@@ -56,6 +61,7 @@
 // the faces, or the embedded font pack does not open); 4 some capture failed or a control came out blank (each named on
 // stderr, the files still written).
 #include "capture_sheet.hpp"
+#include "theme_base.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -87,6 +93,8 @@ struct PaletteRequest final {
     // A directory of the bundled faces to read in place of the embedded font
     // pack; empty takes the pack (OffscreenRasterOptions::font_directory).
     std::filesystem::path font_directory{};
+    // The base the sheet compiles onto; it stands alone unless --base says.
+    ThemeBaseChoice base{standing_alone()};
 };
 
 // parse_palette_arguments' outcome: the request, or the message saying

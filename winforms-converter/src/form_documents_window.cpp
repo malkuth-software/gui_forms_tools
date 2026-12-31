@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Required Notice: Copyright (c) 2026 Joshuah Rainstar
+
+// The seam's window loader, apart from form_documents.cpp so that only a
+// program that previews needs the Application library.
+
+#include "form_documents.hpp"
+#include "form_documents_internal.hpp"
+
+#include "gui_forms/forms.hpp"
+
+#include <string_view>
+
+namespace winforms_converter {
+
+gui_forms::FormDocumentWindow load_document_window(std::string_view file, std::string_view document,
+                                                   const FormsSchema& schema, DocumentDiagnostics& diagnostics) {
+    const gui_forms::FormDocumentSchema& source =
+        schema.source != nullptr ? *schema.source : gui_forms::FormDocumentSchema::registry();
+    gui_forms::FormDocumentWindow loaded =
+        gui_forms::load_form_document_window(source, file.data(), file.size(), document.data(), document.size());
+    append_document_check(loaded.check(), file, diagnostics);
+    return loaded;
+}
+
+} // namespace winforms_converter

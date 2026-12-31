@@ -9,6 +9,7 @@
 #include "gui_forms/application.hpp"
 #include "gui_forms/capture/offscreen_raster/offscreen_raster.hpp"
 #include "gui_forms/engine/effect_registry/effect_registry.hpp"
+#include "gui_forms/theme/familiar_themes/familiar_themes.hpp"
 #include "gui_forms/window.hpp"
 
 #include <cstddef>
@@ -28,7 +29,7 @@ using gui_forms::OffscreenAttachment;
 using gui_forms::OffscreenCaptureOptions;
 using gui_forms::OffscreenRaster;
 using gui_forms::OffscreenRasterCreateResult;
-using gui_forms::ThemeBase;
+using gui_forms::Theme;
 using gui_forms::Window;
 using gui_forms::WindowCapture;
 
@@ -65,7 +66,6 @@ struct PngSize final {
 [[nodiscard]] std::unique_ptr<Application> preview_application() {
     gui_forms::install_built_in_effect_registry();
     ApplicationConfig config{};
-    config.theme.base = ThemeBase::windows_professional;
     config.theme.effects = &gui_forms::built_in_effect_registry();
     ApplicationCreateResult created = Application::create(std::move(config));
     std::unique_ptr<Application> application = std::move(created.application);
@@ -134,7 +134,13 @@ ConverterToolReply run_preview(const PreviewRequest& request, const FormsSchema&
         reply.json = "{\"problem\":\"the document did not load\",\"diagnostics\":" + listed + "]}";
         return reply;
     }
+    // The preview draws in Classic, the Windows 2000 look, which a converted
+    // form's controls resemble most; the window's own override, so the
+    // resources of an Application already running are left alone.
+    const std::shared_ptr<const Theme> classic = gui_forms::built_in_theme("classic");
+    if (classic == nullptr) return preview_refused("the classic theme is not built in");
     Window& window = *loaded.window();
+    window.set_theme_override(classic);
     window.set_active(true);
     std::optional<WindowCapture> capture{};
     {

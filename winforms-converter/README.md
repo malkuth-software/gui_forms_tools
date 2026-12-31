@@ -129,7 +129,8 @@ The converter has limits of several kinds:
 - **Unmapped types:** a type with no GUI.Forms counterpart becomes a
   `panel` with the class `winforms-unmapped`, and is reported as WF201.
 - **Scaling:** automatic scaling is left out (WF301).
-- **Preview:** the preview leaves out bindings and draws in the stock theme.
+- **Preview:** the preview leaves out bindings and draws in Classic
+  (`classic`), GUI.Forms' Windows 2000 theme, not in the converted theme sheet.
 
 ## What it writes
 

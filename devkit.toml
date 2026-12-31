@@ -16,10 +16,11 @@ repository = "malkuth-software/gui_forms"
 major = 1
 minimum = "1.0.6"
 # The GUI.Forms commit that adds ThemeCompileOptions::base_theme and
-# bare_base, which the theme editor's base picker uses. GUI.Forms gains API
+# bare_base and a manifest's `base`, which the theme editor's base picker
+# and its saved theme.json use. GUI.Forms gains API
 # without a version bump, so the version floor alone would admit an older
 # build.
-minimum_revision = "e0b68f5ed9f9333edd88e26546bfb7f8aad334af"
+minimum_revision = "75a2426279525c755d691f56ed52950c09540243"
 # "main": the newest build-<sha> pre-release carrying every platform's SDK and
 # cache; "stable": the newest v<major>.* release.
 channel = "main"

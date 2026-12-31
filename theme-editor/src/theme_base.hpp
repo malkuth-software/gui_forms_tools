@@ -10,8 +10,8 @@
 // - every other theme the registry lists (built_in_themes()), by its id
 //   (ThemeCompileOptions::base_theme).
 // No list of themes is kept here. A new sheet starts on Depth. A sheet
-// opened from a file stands alone: a theme manifest names no base, so
-// there is none to keep.
+// opened from a file takes the base its manifest names (sheet_manifest.hpp)
+// and stands alone without one.
 #include <gui_forms/gui_forms.hpp>
 #include <cstdint>
 #include <optional>
@@ -40,7 +40,8 @@ struct ThemeBaseChoice final {
 [[nodiscard]] std::vector<ThemeBaseChoice> theme_base_choices();
 // A new sheet's base: GUI.Theme Depth.
 [[nodiscard]] ThemeBaseChoice new_sheet_base();
-// An opened sheet's base: none, the sheet standing alone.
+// The base of an opened sheet whose manifest names none: the sheet
+// standing alone.
 [[nodiscard]] ThemeBaseChoice standing_alone();
 // The choice a word names: `none`, `depth`, `color`, or a registered id
 // (built_in_theme_named, so a deprecated id too); none when it names none.

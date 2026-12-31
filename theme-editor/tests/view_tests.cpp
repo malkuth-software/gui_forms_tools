@@ -276,7 +276,8 @@ void verify_theme_package() {
 
 // The base picker: its choices are none, Depth, Color and every other theme
 // the registry lists, in that order; a new sheet is on Depth and an opened
-// one stands alone; each choice compiles a sheet that needs no base, and the
+// one takes the base its theme.json names, Save writing it there, and stands
+// alone without one; each choice compiles a sheet that needs no base, and the
 // specimen wears the result.
 void verify_base_picker() {
     const std::shared_ptr<te::ThemeEditorView> view =
@@ -303,12 +304,32 @@ void verify_base_picker() {
         check(verdict.legal && verdict.theme && (*(*view).stage()).theme_override() == verdict.theme,
               "The specimen wears the sheet on " + choice.title);
     }
-    const std::filesystem::path path = scratch_directory() / "standalone.theme.css";
-    (*view).save_to(path);
-    (*view).choose_base(te::new_sheet_base());
+    const std::filesystem::path directory = scratch_directory() / "base-picker";
+    std::filesystem::remove_all(directory);
+    std::filesystem::create_directories(directory);
+    const std::filesystem::path path = directory / "standalone.theme.css";
+    for (const te::ThemeBaseChoice &choice : choices) {
+        (*view).choose_base(choice);
+        (*view).save_to(path);
+        (*view).choose_base(choice.kind == te::BaseKind::depth ? te::standing_alone() : te::new_sheet_base());
+        (*view).open_file(path);
+        check((*view).base() == choice, "Save records the base and opening takes it: " + choice.title);
+    }
+    std::filesystem::remove(directory / "theme.json");
     (*view).open_file(path);
-    check((*view).base().kind == te::BaseKind::none, "An opened sheet stands alone");
-    std::filesystem::remove(path);
+    check((*view).base().kind == te::BaseKind::none, "A sheet without a manifest stands alone");
+    {
+        std::ofstream other(directory / "theme.json", std::ios::binary | std::ios::trunc);
+        other << "{\"format\": \"gui-forms-theme/2\", \"name\": \"other\", \"base\": \"none\", "
+                 "\"sheet\": {\"path\": \"other.theme.css\", \"sha256\": \"0\"}}\n";
+    }
+    (*view).choose_base(te::new_sheet_base());
+    (*view).save_to(path);
+    std::ifstream kept(directory / "theme.json", std::ios::binary);
+    const std::string manifest((std::istreambuf_iterator<char>(kept)), std::istreambuf_iterator<char>());
+    check(manifest.find("\"other\"") != std::string::npos, "A package's own manifest is never replaced");
+    kept.close();
+    std::filesystem::remove_all(directory);
 }
 
 int main() {

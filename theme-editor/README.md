@@ -15,10 +15,13 @@ A GUI.Forms theme-sheet editor:
 - **The base.** The picker beside Compile chooses what the sheet compiles
   onto: none (the sheet stands alone, over the engine's defaults), GUI.Theme
   Depth, GUI.Theme Color, or any other theme GUI.Forms' registry lists
-  (`built_in_themes()`), Classic among them. A new sheet starts on Depth. A
-  sheet opened from a file stands alone, since a theme manifest names no
-  base. Changing the base compiles again, so the specimen and the rule
-  highlights follow it.
+  (`built_in_themes()`), Classic among them. A new sheet starts on Depth.
+  Save records the base in `theme.json` beside the sheet (`"base"`, and
+  `"base-variant": "color"` for Color), so the folder loads as a theme
+  package on that base; a package's own `theme.json` is never replaced, and
+  one folder's manifest names one sheet. Opening a sheet takes the base its
+  `theme.json` names, and a sheet without one stands alone. Changing the
+  base compiles again, so the specimen and the rule highlights follow it.
 - **The small bar.** Save, undo, redo, search and find are the code editor's
   own bar (Ctrl+S saves; an untitled sheet asks where).
 - **The divider.** Drag the divider between the specimen and the rule
@@ -65,6 +68,7 @@ nag.
 | `src/specimen_stage.*` | The specimen pages (`forms/specimen_*.form`) and hit testing |
 | `src/sheet_compiler.*` | The preview package and the Compile verdict |
 | `src/theme_base.*` | The bases a sheet compiles onto, from the registry |
+| `src/sheet_manifest.*` | The `theme.json` that records a saved sheet's base |
 | `src/screencap.*`, `src/capture_sheet.*` | Captures, the contact sheet layout and composition |
 | `src/palette.*` | The windowless palette: arguments, captures, sheets and manifest |
 | `src/png_writer.*` | Captures to PNG through stx_png (the hosts' encoder) |

@@ -13,9 +13,11 @@
 // 2. Compile says whether the sheet is legal; its findings are marked in the
 //    text (F8 steps through them) and a legal sheet is shown on the specimen
 //    at once. The base picker beside Compile chooses what the sheet compiles
-//    onto (theme_base.hpp): a new sheet starts on GUI.Theme Depth, a sheet
-//    opened from a file stands alone, and a change compiles again, so the
-//    specimen and the rule provenance follow it.
+//    onto (theme_base.hpp): a new sheet starts on GUI.Theme Depth; a sheet
+//    opened from a file takes the base theme.json beside it names, and
+//    stands alone without one; Save records the base there
+//    (sheet_manifest.hpp); a change compiles again, so the specimen and the
+//    rule provenance follow it.
 // 3. Save, undo, redo, search and find are on the editor's bar.
 // Captures (screencap.hpp) are for automated use: the screenshot run
 // (--screenshots) and a hidden command, Ctrl+Shift+F12, which writes every
@@ -59,6 +61,7 @@ public:
     // base chosen now.
     void open_text(std::string_view text, std::string_view file_name);
     // Writes the text to `path` and marks it saved; the path is remembered.
+    // The base goes in theme.json beside it (sheet_manifest.hpp).
     void save_to(const std::filesystem::path &path);
     [[nodiscard]] const std::filesystem::path &path() const noexcept { return path_; }
 

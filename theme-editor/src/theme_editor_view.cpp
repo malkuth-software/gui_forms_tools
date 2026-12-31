@@ -3,6 +3,7 @@
 #include "theme_editor_view.hpp"
 #include "code_editor/theme_bridge.hpp"
 #include "malkuth_branding.hpp"
+#include "sheet_manifest.hpp"
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -233,10 +234,15 @@ void ThemeEditorView::open_file(const std::filesystem::path &path) {
     path_ = path;
     file_name_ = utf8_of(path.filename());
     (*code_).load(text, file_name_);
-    // A theme manifest names no base, so an opened sheet stands alone.
-    base_ = standing_alone();
+    // The base theme.json beside the sheet names; without one the sheet
+    // stands alone.
+    const ManifestBase named = read_manifest_base(path);
+    base_ = named.base.has_value() ? *named.base : standing_alone();
     show_base();
     static_cast<void>(compile());
+    if (!named.unknown.empty())
+        report("theme.json names the base " + named.unknown +
+               ", which GUI.Forms does not register; the sheet stands alone.");
 }
 
 void ThemeEditorView::open_text(std::string_view text, std::string_view file_name) {
@@ -259,7 +265,12 @@ void ThemeEditorView::save_to(const std::filesystem::path &path) {
     path_ = path;
     file_name_ = utf8_of(path.filename());
     (*code_).mark_saved();
-    report("Saved " + utf8_of(path));
+    // The base goes in theme.json beside the sheet, unless a package's own
+    // manifest is there.
+    const bool recorded = write_manifest_base(path, text, base_);
+    report("Saved " + utf8_of(path) +
+           (recorded ? " on " + base_.title + " (theme.json)"
+                     : "; theme.json there is a package's own, so the base is not recorded"));
 }
 
 const SheetVerdict &ThemeEditorView::compile() {

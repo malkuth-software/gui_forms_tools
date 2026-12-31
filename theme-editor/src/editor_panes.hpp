@@ -8,7 +8,7 @@
 // PreviewPane, the left side: the Inspect box and the page buttons in its
 // bar, the specimen below, and the status line under it.
 // EditorPane, the right side: Open, Compile and the verdict in its bar, the
-// rule text (SwiftEdit's CodeEditor) below.
+// rule text (gfedit's CodeEditor) below.
 //
 // The panes own their children through the control tree; the view keeps
 // shared handles to the same controls to act on them.

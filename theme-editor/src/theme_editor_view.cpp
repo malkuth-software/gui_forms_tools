@@ -19,8 +19,6 @@ namespace hl = swiftedit::highlight;
 const std::string_view starter_sheet =
     "/* A theme sheet. Open one, or edit this: Compile checks it and shows it\n"
     "   on the specimen; with Inspect on, click a control to see its rules. */\n"
-    ":root { ink-on-paper: #1b2733 on #ffffff; }\n"
-    "\n"
     "button { color: role(ink-on-paper); }\n"
     "button::part(face) { border-radius: 6px; }\n";
 
@@ -275,7 +273,7 @@ void ThemeEditorView::refresh_verdict_label() {
 }
 
 void ThemeEditorView::choose_and_open() {
-    gf::Window *const owner = window();
+    const gf::BorrowedPointer<gf::Window> owner = window();
     if (!owner)
         return;
     if (!open_dialog_)
@@ -298,7 +296,7 @@ void ThemeEditorView::save() {
             save_to(path_);
             return;
         }
-        gf::Window *const owner = window();
+        const gf::BorrowedPointer<gf::Window> owner = window();
         if (!owner)
             return;
         if (!save_dialog_)
@@ -318,7 +316,7 @@ void ThemeEditorView::save() {
 }
 
 std::optional<std::filesystem::path> ThemeEditorView::choose_capture_directory() {
-    gf::Window *const owner = window();
+    const gf::BorrowedPointer<gf::Window> owner = window();
     if (!owner)
         return std::nullopt;
     if (!folder_dialog_)
@@ -335,7 +333,7 @@ std::optional<std::filesystem::path> ThemeEditorView::choose_capture_directory()
 }
 
 void ThemeEditorView::capture_everything() {
-    gf::Window *const owner = window();
+    const gf::BorrowedPointer<gf::Window> owner = window();
     if (!owner)
         return;
     const std::optional<std::filesystem::path> directory = choose_capture_directory();
@@ -386,7 +384,7 @@ void ThemeEditorView::ScreenshotTick::operator()(gf::FrameTime) const {
 }
 
 void ThemeEditorView::take_screenshots(std::filesystem::path directory, gf::ApplicationWindowHandle handle) {
-    gf::Window *const owner = window();
+    const gf::BorrowedPointer<gf::Window> owner = window();
     if (!owner)
         throw std::logic_error("Screenshots need the editor in a window.");
     std::filesystem::create_directories(directory);
@@ -400,7 +398,7 @@ void ThemeEditorView::take_screenshots(std::filesystem::path directory, gf::Appl
 }
 
 void ThemeEditorView::screenshot(const char *state) {
-    gf::Window *const owner = window();
+    const gf::BorrowedPointer<gf::Window> owner = window();
     const std::filesystem::path file = screenshot_directory_ / (std::string("theme_editor_") + state + ".png");
     try {
         const CaptureReport result = capture_control(*owner, shared_from_this(), file);
@@ -447,8 +445,7 @@ bool ThemeEditorView::screenshot_step() {
         screenshot("values");
         return true;
     case 6U:
-        open_text(":root { ink-on-paper: #1b2733 on #ffffff; }\n"
-                  "button { color: role(ink-on-paper); }\n"
+        open_text("button { color: role(ink-on-paper); }\n"
                   "label { colr: red; }\n"
                   "check-box { color: }\n",
                   "broken.theme.css");
@@ -457,12 +454,13 @@ bool ThemeEditorView::screenshot_step() {
         screenshot("refused");
         return true;
     case 8U: {
+        const gf::BorrowedPointer<gf::Window> owner = window();
         open_text(starter_sheet, "");
         std::vector<std::size_t> pages{};
         for (std::size_t index = 0U; index < (*stage_).pages().size(); ++index)
             pages.push_back(index);
         try {
-            const CaptureReport sheet = capture_sheet(*window(), *stage_, pages, screenshot_directory_);
+            const CaptureReport sheet = capture_sheet(*owner, *stage_, pages, screenshot_directory_);
             if (sheet.written.empty()) {
                 screenshot_failures_.push_back("controls: " + sheet.message);
             } else {

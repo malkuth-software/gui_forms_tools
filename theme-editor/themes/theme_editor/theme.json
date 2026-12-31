@@ -1,7 +1,7 @@
 {
-  "format": "gui-forms-theme/1",
+  "format": "gui-forms-theme/2",
   "name": "theme-editor",
   "version": "1.0.0",
   "engine": ">=0.3",
-  "sheet": {"path": "theme_editor.theme.css", "sha256": "349a5bab0068dea2b76ed96e1f8c5f84e4d0c931af6980a77827fe798af777fa"}
+  "sheet": {"path": "theme_editor.theme.css", "sha256": "6ce64f1426ec475674c3a2f19cacb84b73cb61d61ab1d1078dedb009c29d958a"}
 }

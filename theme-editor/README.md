@@ -5,9 +5,11 @@ A GUI.Forms theme-sheet editor:
 - **Click to see the rules.** With Inspect on, a click on a control of the
   specimen highlights, in the sheet, the rules that style it (the compiled
   theme's rule provenance: the winning rule per field), and moves the caret
-  to the first. F8-style stepping comes from SwiftEdit's code editor.
-- **Compile.** The button above the rule text compiles the sheet over the
-  GUI.Forms base with the stock anatomies and built-in effects, says whether
+  to the first. F8 stepping through the findings comes from gfedit's code
+  editor.
+- **Compile.** The button above the rule text compiles the sheet over
+  GUI.Theme (GUI.Forms' default base) with the stock anatomies and built-in
+  effects, says whether
   it is legal, marks each finding in the text, and shows a legal sheet on
   the specimen (a theme override on the specimen only; the editor keeps its
   own theme).
@@ -39,7 +41,6 @@ A GUI.Forms theme-sheet editor:
   `palette` test fails when a registered control or one of its declared
   states is missing from the manifest, or when a control comes out
   near-uniform at rest (an empty specimen) without a stated reason.
-  Needs GUI.Forms 0.6 or later (the windowless capture).
 
 ## Branding
 
@@ -64,24 +65,28 @@ nag.
 
 ## Building
 
-From the repository root, every tool at once (`CMakeLists.txt` there), or
-the editor alone:
+The editor links the prebuilt GUI.Forms SDK the repository's `devkit.toml`
+pins and compiles none of GUI.Forms; see the repository's README. From the
+repository root, every tool at once, or the editor alone:
 
 ```text
-cmake -S . -B build -DCMAKE_PREFIX_PATH=<GUI.Forms SDK>
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake -S . -B .build/tools
+cmake --build .build/tools
+ctest --test-dir .build/tools --output-on-failure
 
-cmake -S theme-editor -B build/theme-editor -DCMAKE_PREFIX_PATH=<GUI.Forms SDK>
-cmake --build build/theme-editor
-ctest --test-dir build/theme-editor --output-on-failure
+cmake -S theme-editor -B .build/theme-editor
+cmake --build .build/theme-editor
+ctest --test-dir .build/theme-editor --output-on-failure
 ```
 
-SwiftEdit's code editor is consumed from a pinned SwiftEdit revision
-(`dependencies.json`, fetched by CMake), never copied. Its highlighting is
-STXlib's (`stxlib::syntax`, through SwiftEdit's highlight layer): the sheet
-lexes as CSS (`.css`, `.theme.css`) and forms as XML (`.form`, `.control`),
-so the GUI.Forms SDK the build uses must carry an STXlib with
-`stxlib/syntax.hpp`. Pass
-`-DSWIFTEDIT_SOURCE_DIR=<checkout>` to use a local checkout; a checkout at
-another revision is used with a warning.
+gfedit's code editor is consumed from a pinned gfedit revision
+(`dependencies.json`, fetched by CMake), never copied: its `CodeEditor`, its
+overview strip, the bridge that turns the theme compiler's findings and rule
+provenance into the editor's marks, and its highlighter, which lexes the
+sheet as CSS (`.css`, `.theme.css`) and forms as XML (`.form`,
+`.control`). Pass `-DGFEDIT_SOURCE_DIR=<checkout>` to use a local checkout;
+a checkout at another revision is used with a warning.
+
+## Licence
+
+PolyForm Noncommercial 1.0.0, as the repository (`../LICENSE`).

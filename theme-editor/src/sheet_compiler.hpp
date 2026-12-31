@@ -3,7 +3,7 @@
 #pragma once
 // The Compile button's work: the edited sheet is wrapped in a one-sheet theme
 // package (a manifest naming it with its SHA-256), compiled by GUI.Forms'
-// theme compiler onto the GUI.Forms base with the stock control types and
+// theme compiler onto GUI.Theme (the default base) with the stock control types and
 // built-in effects, and the verdict, findings and compiled theme come back.
 //
 // A legal sheet compiles to a theme the specimen shows at once, so what the

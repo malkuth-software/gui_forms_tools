@@ -142,7 +142,7 @@ void verify_preview_package() {
     check(te::package_sheet_path("") == "sheet.theme.css", "An untitled sheet has a default name");
     check(te::package_sheet_path("odd\"name.css") == "odd_name.css", "Characters JSON would need are replaced");
     const std::string manifest = te::preview_manifest("dark.theme.css", "abc");
-    check(manifest.find("\"format\": \"gui-forms-theme/1\"") != std::string::npos, "The manifest's format");
+    check(manifest.find("\"format\": \"gui-forms-theme/2\"") != std::string::npos, "The manifest's format");
     check(manifest.find(std::string("\"name\": \"") + std::string(te::preview_package_name) + "\"") !=
               std::string::npos,
           "The preview package's name");

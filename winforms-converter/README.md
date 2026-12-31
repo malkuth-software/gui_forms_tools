@@ -23,13 +23,14 @@ from `WF001` to `WF302`; see `conversion_diagnostics.hpp`.
 
 ## Build
 
-The converter builds against an installed GUI.Forms SDK, at the GUI.Forms
-revision [dependencies.json](dependencies.json) pins:
+The converter links the prebuilt GUI.Forms SDK the repository's
+`devkit.toml` pins and compiles none of GUI.Forms; see the repository's
+README. Alone:
 
 ```text
-cmake -S winforms-converter -B build/winforms-converter -DCMAKE_PREFIX_PATH=<GUI.Forms SDK>
-cmake --build build/winforms-converter
-ctest --test-dir build/winforms-converter
+cmake -S winforms-converter -B .build/winforms-converter
+cmake --build .build/winforms-converter
+ctest --test-dir .build/winforms-converter
 ```
 
 ## Run
@@ -114,7 +115,7 @@ How names map comes from GUI.Forms' ledgers, the ones every importer reads
 GUI.Forms SDK installs under `share/GUIForms/ledgers`.
 [tools/emit_member_table.py](tools/emit_member_table.py) compiles them into
 `src/winforms_member_table.hpp`, which is committed. When the GUI.Forms pin
-moves, run `python3 tools/emit_member_table.py --ledgers <SDK>/share/GUIForms/ledgers`;
+(`devkit.toml`) moves, run `python3 tools/emit_member_table.py --ledgers <SDK>/share/GUIForms/ledgers`;
 the `member_table` test runs it with `--check` against the SDK the build
 uses.
 
@@ -129,3 +130,17 @@ The converter has limits of several kinds:
   `panel` with the class `winforms-unmapped`, and is reported as WF201.
 - **Scaling:** automatic scaling is left out (WF301).
 - **Preview:** the preview leaves out bindings and draws in the stock theme.
+
+## What it writes
+
+The form document is GUI.Forms' form language (`urn:gui-forms:form:1`). A
+control's `Location` and `Size` become one `bounds`; a container that
+places its children by `bounds` (a panel, a group box, a tab page, a
+splitter panel, a user control) carries `placement="absolute"`, as
+GUI.Forms' own documents do. Colours and fonts go to the theme sheet, never
+the document, and handlers are attached by the C# binding, never by the
+document.
+
+## Licence
+
+PolyForm Noncommercial 1.0.0, as the repository (`../LICENSE`).

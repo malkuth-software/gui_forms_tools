@@ -93,11 +93,10 @@ int main(int argc, char **argv) {
             screenshots = std::filesystem::absolute(path_from_utf8(argv[2]));
         else if (argc > 1)
             initial = std::filesystem::absolute(path_from_utf8(argv[1]));
-        // The application first: its own theme (the GUI.Forms base, then the
-        // editor's package) is compiled once, as it is made. The sheet being
+        // The application first: its own theme (GUI.Theme, the default base,
+        // then the editor's package) is compiled once, as it is made. The sheet being
         // edited is compiled separately and worn only by the specimen.
         gui_forms::ApplicationConfig config{};
-        config.theme.base = gui_forms::ThemeBase::gui_forms;
         config.theme.packages.push_back(theme_editor::theme_editor_theme());
         gui_forms::ApplicationCreateResult created = gui_forms::Application::create(std::move(config));
         if (!created) {

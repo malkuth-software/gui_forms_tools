@@ -1621,6 +1621,23 @@ private:
         return name;
     }
 
+    // Whether `object` is a container that places its children by `bounds`
+    // (a panel, a group box, a tab page, a splitter panel or a user control)
+    // and one of them has a place: GUI.Forms' documents mark such a
+    // container `placement="absolute"`. A CSS layout panel places its
+    // children itself; the Windows Forms layout panels convert to their
+    // compatibility types, which flow or grid their children.
+    [[nodiscard]] bool places_by_bounds(const ConvertedObject& object) const {
+        const bool container = object.type == "panel" || object.type == "group_box" || object.type == "tab_page" ||
+                               object.type == "splitter_panel" || object.type == "user_control";
+        if (!container) return false;
+        for (const std::size_t child : object.added) {
+            const PendingGeometry& geometry = objects_[child].geometry;
+            if (geometry.location || geometry.size) return true;
+        }
+        return false;
+    }
+
     void open_element(std::string& out, std::size_t index, std::size_t depth, bool empty) const {
         const ConvertedObject& current = objects_[index];
         if (current.unmapped) {
@@ -1642,6 +1659,14 @@ private:
         identity.name = "id";
         identity.value = current.stable_id;
         attributes.push_back(std::move(identity));
+        if (places_by_bounds(current)) {
+            // GUI.Forms' form language: a container that places its
+            // children by coordinates says so (forms.md, Placement).
+            ConvertedAttribute placement{};
+            placement.name = "placement";
+            placement.value = "absolute";
+            attributes.push_back(std::move(placement));
+        }
         if (current.unmapped) {
             ConvertedAttribute classes{};
             classes.name = "classes";

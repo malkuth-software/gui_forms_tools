@@ -3,14 +3,13 @@
      Required Notice: Copyright (c) 2026 Joshuah Rainstar -->
 <!-- Specimen page "Text and values": fields, lists, ranges, dates and rich
    text, in cards that wrap to the stage's width like the first page. -->
-<panel xmlns="urn:gui-forms:form:1" id="specimen.values">
+<panel xmlns="urn:gui-forms:form:1" id="specimen.values" placement="absolute">
   <flex-panel id="specimen.values.flow"
       dock="fill"
       padding="12"
       style="flex-wrap: wrap; align-content: flex-start; align-items: flex-start; row-gap: 12px; column-gap: 12px">
-    <group-box id="specimen.values.fields"
+    <group-box id="specimen.values.fields" placement="absolute"
         text="Fields"
-        bounds="0 0 384 204"
         margin="0"
         item-style="width: 384px; height: 204px; flex-shrink: 0">
       <label id="specimen.label" text="Name" bounds="16 36 96 24"/>
@@ -21,34 +20,30 @@
       <masked-text-box id="specimen.masked" accessible-name="Telephone number" bounds="120 112 248 30"/>
       <search-field id="specimen.search" accessible-name="Search" placeholder-text="Search" bounds="16 154 352 32"/>
     </group-box>
-    <group-box id="specimen.values.lists"
+    <group-box id="specimen.values.lists" placement="absolute"
         text="Lists"
-        bounds="0 0 384 204"
         margin="0"
         item-style="width: 384px; height: 204px; flex-shrink: 0">
       <combo-box id="specimen.combo" bounds="16 32 168 30"/>
       <list-box id="specimen.list" bounds="16 72 168 116"/>
       <checked-list-box id="specimen.checked-list" accessible-name="Features" items="'Line numbers' 'Word wrap' 'Status bar' Minimap" bounds="200 32 168 156"/>
     </group-box>
-    <group-box id="specimen.values.ranges"
+    <group-box id="specimen.values.ranges" placement="absolute"
         text="Ranges"
-        bounds="0 0 384 150"
         margin="0"
         item-style="width: 384px; height: 150px; flex-shrink: 0">
       <track-bar id="specimen.track" bounds="16 30 300 42"/>
       <progress-bar id="specimen.progress" bounds="16 88 300 20" value="60"/>
       <v-scroll-bar id="specimen.scroll" accessible-name="Scroll" minimum="0" maximum="100" large-change="20" bounds="344 28 18 106"/>
     </group-box>
-    <group-box id="specimen.values.dates"
+    <group-box id="specimen.values.dates" placement="absolute"
         text="Dates"
-        bounds="0 0 384 80"
         margin="0"
         item-style="width: 384px; height: 80px; flex-shrink: 0">
       <date-time-picker id="specimen.date" accessible-name="Date" bounds="16 32 352 30"/>
     </group-box>
-    <group-box id="specimen.values.rich"
+    <group-box id="specimen.values.rich" placement="absolute"
         text="Rich text"
-        bounds="0 0 384 150"
         margin="0"
         item-style="width: 384px; height: 150px; flex-shrink: 0">
       <rich-text-box id="specimen.rich" accessible-name="Note" bounds="16 30 352 104"/>

@@ -4,7 +4,7 @@
 // The theme editor's window content: under the licence line, a divider the
 // user drags (a SplitContainer) between the specimen with its tools on the
 // left (PreviewPane) and, on the right, the Compile bar above the rule text
-// (EditorPane: SwiftEdit's CodeEditor, whose own small bar has Save, Undo,
+// (EditorPane: gfedit's CodeEditor, whose own small bar has Save, Undo,
 // Redo and Find). The specimen's cards wrap to the left side's width.
 //
 // The flow the owner asked for:

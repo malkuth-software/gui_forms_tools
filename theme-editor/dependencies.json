@@ -1,20 +1,12 @@
 {
-  "pin_note": "The theme editor's pins. gui_forms.tested_revision is the one place the GUI.Forms pin is written: the GUI.Forms main commit whose installed SDK (find_package GUIForms 0.6, with its stx packages) the build uses; 0ebb04d65 is the commit SwiftEdit 0.4.227 and the other cp32 products were released against. swiftedit.revision is the FetchContent GIT_TAG CMakeLists.txt reads: SwiftEdit's claude/stxlib-syntax commit 09dacd6423a6f10bfd17cab42927d3d2dd2cb22f, whose highlighter is stxlib::syntax (it needs the GUI.Forms SDK's STXlib to carry stxlib::syntax); it moves to SwiftEdit's merged commit when that lands. Before it: v0.4.227, 8a8cf68.",
-  "swiftedit": {
-    "repository": "https://github.com/malkuth-software/swiftedit.git",
-    "revision": "09dacd6423a6f10bfd17cab42927d3d2dd2cb22f",
+  "pin_note": "The theme editor's pin besides GUI.Forms (whose pin is the repository's devkit.toml). gfedit.revision is the FetchContent GIT_TAG CMakeLists.txt reads: gfedit main d49f173 (2026-12-29), built against GUI.Forms 1.0. Its code editor (swiftedit_code_editor: CodeEditor, its overview strip and the theme engine bridge) and its highlighter (swiftedit_highlight: gfedit's own CSS and XML lexers) come from the module named here.",
+  "gfedit": {
+    "repository": "https://github.com/malkuth-software/gfedit.git",
+    "revision": "d49f1738b9823ae492b9ea1b505a3f9352d3054f",
     "provides": [
       "swiftedit_highlight",
       "swiftedit_code_editor"
     ],
     "module": "cmake/SwiftEditCodeEditor.cmake"
-  },
-  "gui_forms": {
-    "package": "GUIForms",
-    "minimum": "0.6",
-    "components": [
-      "Application"
-    ],
-    "tested_revision": "0ebb04d6577f5cfbf1f0cd8e171fca376431ed44"
   }
 }

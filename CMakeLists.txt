@@ -5,9 +5,11 @@ project(GUIFormsTools LANGUAGES C CXX)
 
 # The GUI.Forms tools, built beside each other: each lives in its own
 # directory with its own CMakeLists.txt and also builds alone
-# (cmake -S <tool>). Every tool finds the GUI.Forms SDK through
-# CMAKE_PREFIX_PATH.
+# (cmake -S <tool>). Every tool links the prebuilt GUI.Forms SDK that
+# devkit.toml pins (cmake/GuiFormsToolsSdk.cmake) and compiles none of
+# GUI.Forms.
 include(CTest)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/GuiFormsToolsSdk.cmake")
 
 option(GUI_FORMS_TOOLS_THEME_EDITOR "Build the theme editor (theme-editor/)" ON)
 option(GUI_FORMS_TOOLS_WINFORMS_CONVERTER "Build the WinForms project converter (winforms-converter/)" ON)
@@ -15,8 +17,6 @@ option(GUI_FORMS_TOOLS_WINFORMS_CONVERTER "Build the WinForms project converter 
 if(GUI_FORMS_TOOLS_THEME_EDITOR)
   add_subdirectory(theme-editor)
 endif()
-# The converter joins as winforms-converter/; until it is there, nothing is
-# added.
-if(GUI_FORMS_TOOLS_WINFORMS_CONVERTER AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/winforms-converter/CMakeLists.txt")
+if(GUI_FORMS_TOOLS_WINFORMS_CONVERTER)
   add_subdirectory(winforms-converter)
 endif()

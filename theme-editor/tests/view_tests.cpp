@@ -50,8 +50,7 @@ std::filesystem::path scratch_directory() {
     return directory;
 }
 
-const char *const refused_sheet = ":root { ink-on-paper: #1b2733 on #ffffff; }\n"
-                                  "button { color: role(ink-on-paper); }\n"
+const char *const refused_sheet = "button { color: role(ink-on-paper); }\n"
                                   "label { colr: red; }\n"
                                   "check-box { color: }\n";
 
@@ -262,11 +261,10 @@ void verify_save_and_capture() {
 
 } // namespace
 
-// The shipped theme package compiles onto the GUI.Forms base without a
+// The shipped theme package compiles onto GUI.Theme without a
 // finding, as main compiles it when it makes the application.
 void verify_theme_package() {
     gf::ApplicationConfig config{};
-    config.theme.base = gf::ThemeBase::gui_forms;
     config.theme.packages.push_back(theme_editor::theme_editor_theme());
     gf::ApplicationCreateResult created = gf::Application::create(std::move(config));
     for (const gf::ThemeCompileDiagnostic &finding : created.findings)

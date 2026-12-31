@@ -25,7 +25,7 @@ The ledgers are GUI.Forms' own, installed with its SDK under
 ``share/GUIForms/ledgers`` (the ``manifests/`` file names). Name the
 directory with ``--ledgers``, or set ``GUI_FORMS_LEDGERS``; by default the
 script looks under ``CMAKE_PREFIX_PATH``'s entries. The header is committed
-and regenerated when the GUI.Forms pin (dependencies.json) moves.
+and regenerated when the GUI.Forms pin (the repository's devkit.toml) moves.
 
 Usage::
 

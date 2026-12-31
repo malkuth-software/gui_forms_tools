@@ -6,44 +6,47 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_NO_SYSTEM_FROM_IMPORTED ON)
+# The prebuilt GUI.Forms SDK devkit.toml pins (GUI_FORMS_TOOLS_MINIMUM).
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/GuiFormsToolsSdk.cmake")
 find_package(Threads REQUIRED)
-find_package(GUIForms 0.6 CONFIG REQUIRED COMPONENTS Application)
+find_package(GUIForms ${GUI_FORMS_TOOLS_MINIMUM} CONFIG REQUIRED COMPONENTS Application)
 # The PNG encoder every GUI.Forms host uses; the GUI.Forms SDK installs it.
 find_package(stx_png CONFIG REQUIRED)
 
-# SwiftEdit's code editor, consumed from a pinned SwiftEdit checkout (the
-# revision in dependencies.json), never copied. SWIFTEDIT_SOURCE_DIR names a
+# gfedit's code editor, consumed from a pinned gfedit checkout (the
+# revision in dependencies.json), never copied. GFEDIT_SOURCE_DIR names a
 # local checkout instead of fetching; a checkout at another revision is
 # accepted with a warning, for working on both at once.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/dependencies.json" THEME_EDITOR_DEPENDENCIES)
-string(JSON THEME_EDITOR_SWIFTEDIT_REPOSITORY GET "${THEME_EDITOR_DEPENDENCIES}" swiftedit repository)
-string(JSON THEME_EDITOR_SWIFTEDIT_REVISION GET "${THEME_EDITOR_DEPENDENCIES}" swiftedit revision)
-set(SWIFTEDIT_SOURCE_DIR "" CACHE PATH "A local SwiftEdit checkout to use instead of the pinned fetch")
-if(SWIFTEDIT_SOURCE_DIR)
-  set(THEME_EDITOR_SWIFTEDIT_ROOT "${SWIFTEDIT_SOURCE_DIR}")
+string(JSON THEME_EDITOR_GFEDIT_REPOSITORY GET "${THEME_EDITOR_DEPENDENCIES}" gfedit repository)
+string(JSON THEME_EDITOR_GFEDIT_REVISION GET "${THEME_EDITOR_DEPENDENCIES}" gfedit revision)
+string(JSON THEME_EDITOR_GFEDIT_MODULE GET "${THEME_EDITOR_DEPENDENCIES}" gfedit module)
+set(GFEDIT_SOURCE_DIR "" CACHE PATH "A local gfedit checkout to use instead of the pinned fetch")
+if(GFEDIT_SOURCE_DIR)
+  set(THEME_EDITOR_GFEDIT_ROOT "${GFEDIT_SOURCE_DIR}")
   find_package(Git QUIET)
   if(GIT_FOUND)
-    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${SWIFTEDIT_SOURCE_DIR}" rev-parse HEAD
-                    OUTPUT_VARIABLE THEME_EDITOR_SWIFTEDIT_HEAD OUTPUT_STRIP_TRAILING_WHITESPACE
-                    RESULT_VARIABLE THEME_EDITOR_SWIFTEDIT_HEAD_RESULT ERROR_QUIET)
-    if(THEME_EDITOR_SWIFTEDIT_HEAD_RESULT EQUAL 0 AND
-       NOT THEME_EDITOR_SWIFTEDIT_HEAD STREQUAL THEME_EDITOR_SWIFTEDIT_REVISION)
-      message(WARNING "SWIFTEDIT_SOURCE_DIR is at ${THEME_EDITOR_SWIFTEDIT_HEAD}, not the pinned "
-                      "${THEME_EDITOR_SWIFTEDIT_REVISION} (dependencies.json).")
+    execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${GFEDIT_SOURCE_DIR}" rev-parse HEAD
+                    OUTPUT_VARIABLE THEME_EDITOR_GFEDIT_HEAD OUTPUT_STRIP_TRAILING_WHITESPACE
+                    RESULT_VARIABLE THEME_EDITOR_GFEDIT_HEAD_RESULT ERROR_QUIET)
+    if(THEME_EDITOR_GFEDIT_HEAD_RESULT EQUAL 0 AND
+       NOT THEME_EDITOR_GFEDIT_HEAD STREQUAL THEME_EDITOR_GFEDIT_REVISION)
+      message(WARNING "GFEDIT_SOURCE_DIR is at ${THEME_EDITOR_GFEDIT_HEAD}, not the pinned "
+                      "${THEME_EDITOR_GFEDIT_REVISION} (dependencies.json).")
     endif()
   endif()
 else()
   include(FetchContent)
   # SOURCE_SUBDIR names a directory the checkout does not have, so the fetch
-  # adds no SwiftEdit project here; only its code editor module is included.
-  FetchContent_Declare(swiftedit
-    GIT_REPOSITORY "${THEME_EDITOR_SWIFTEDIT_REPOSITORY}"
-    GIT_TAG "${THEME_EDITOR_SWIFTEDIT_REVISION}"
-    SOURCE_SUBDIR theme-editor-does-not-build-swiftedit)
-  FetchContent_MakeAvailable(swiftedit)
-  set(THEME_EDITOR_SWIFTEDIT_ROOT "${swiftedit_SOURCE_DIR}")
+  # adds no gfedit project here; only its code editor module is included.
+  FetchContent_Declare(gfedit
+    GIT_REPOSITORY "${THEME_EDITOR_GFEDIT_REPOSITORY}"
+    GIT_TAG "${THEME_EDITOR_GFEDIT_REVISION}"
+    SOURCE_SUBDIR theme-editor-does-not-build-gfedit)
+  FetchContent_MakeAvailable(gfedit)
+  set(THEME_EDITOR_GFEDIT_ROOT "${gfedit_SOURCE_DIR}")
 endif()
-include("${THEME_EDITOR_SWIFTEDIT_ROOT}/cmake/SwiftEditCodeEditor.cmake")
+include("${THEME_EDITOR_GFEDIT_ROOT}/${THEME_EDITOR_GFEDIT_MODULE}")
 # The vendor title and licence line every GUI.Forms tools program carries.
 include("${CMAKE_CURRENT_SOURCE_DIR}/../branding/MalkuthBranding.cmake")
 

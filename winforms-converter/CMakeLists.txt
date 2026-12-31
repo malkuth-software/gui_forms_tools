@@ -4,15 +4,15 @@
 # The WinForms converter: a Windows Forms project's forms read and written
 # as GUI.Forms form documents, theme sheets and C# bindings, as a library,
 # a program and the model tools a model drives a conversion with. Built
-# against an installed GUI.Forms SDK, at the revision dependencies.json
-# pins.
+# against the prebuilt GUI.Forms SDK the repository's devkit.toml pins.
 cmake_minimum_required(VERSION 3.25)
 project(WinFormsConverter VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_NO_SYSTEM_FROM_IMPORTED ON)
-find_package(GUIForms 0.6 CONFIG REQUIRED COMPONENTS Application)
+include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/GuiFormsToolsSdk.cmake")
+find_package(GUIForms ${GUI_FORMS_TOOLS_MINIMUM} CONFIG REQUIRED COMPONENTS Application)
 
 # Everything but the window loader and the tools' registration: what
 # converts, validates and compares. The member table it maps through is

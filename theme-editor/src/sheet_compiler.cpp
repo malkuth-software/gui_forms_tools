@@ -32,7 +32,7 @@ std::string package_sheet_path(std::string_view file_name) {
 }
 
 std::string preview_manifest(std::string_view sheet_path, std::string_view sheet_bytes) {
-    std::string manifest = "{\n  \"format\": \"gui-forms-theme/1\",\n  \"name\": \"";
+    std::string manifest = "{\n  \"format\": \"gui-forms-theme/2\",\n  \"name\": \"";
     manifest += preview_package_name;
     manifest += "\",\n  \"version\": \"1.0.0\",\n  \"engine\": \">=0.3\",\n  \"sheet\": {\"path\": \"";
     manifest += json_safe_path(sheet_path);
@@ -81,7 +81,6 @@ SheetVerdict compile_package(gf::ApplicationResources &resources, const gf::Them
     const std::array<gf::ThemePackage, 1U> packages{package};
     const gf::ThemeLibrary library{};
     gf::ThemeCompileOptions options{};
-    options.base = gf::ThemeBase::gui_forms;
     options.controls = gf::stock_control_anatomies();
     options.effects = &gf::built_in_effect_registry();
     const gf::ThemeCompileResult result = resources.compile_theme_packages(packages, library, options);

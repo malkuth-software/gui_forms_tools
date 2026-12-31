@@ -1,14 +1,10 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
    Required Notice: Copyright (c) 2026 Joshuah Rainstar */
-/* The theme editor's own theme, over the GUI.Forms base. The sheet being
-   edited is not this one: it is compiled on its own and worn only by the
-   specimen. The editor's controls are made in code, so classes name them.
-   GUI.Forms names a closed set of colour roles; this sheet gives the two
-   verdict roles the base leaves undeclared, and uses base roles otherwise. */
-:root {
-  success-on-paper: #1d5e2f on #e5eaef;
-  signal-on-paper: #a4161a on #e5eaef;
-}
+/* The theme editor's own theme, over GUI.Theme. The sheet being edited is
+   not this one: it is compiled on its own and worn only by the specimen.
+   The editor's controls are made in code, so classes name them. Every
+   colour is one of GUI.Theme's roles, so the light, dark and high-contrast
+   variants follow it. */
 
 .status-line { color: role(ink-on-chrome); }
 .licence-line { color: role(muted-ink-on-paper); }

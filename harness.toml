@@ -1,0 +1,24 @@
+# The GUI.Forms tools' project file (the devkit harness's harness/project.py
+# reads it). The checkout is the workspace root: .devkit/, .sdk/, .build/ and
+# .ccache/ sit inside it, ignored by .gitignore.
+
+schema = 1
+
+[project]
+name = "gui-forms-tools"
+repository = "malkuth-software/gui_forms_tools"
+source_dir = "."
+# .build/native-<platform>/gui-forms-tools
+build_name = "gui-forms-tools"
+env_prefix = "GUI_FORMS_TOOLS"
+
+[toolchain]
+# The Windows toolchain GUI.Forms publishes and builds its SDK with.
+repository = "malkuth-software/gui_forms"
+asset_prefix = "gui-forms-toolchain-"
+
+[tests]
+name_prefixes = []
+
+[build]
+configure_variables = []

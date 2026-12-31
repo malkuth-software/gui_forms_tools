@@ -23,7 +23,7 @@ bool holds(gf::Rect bounds, gf::Point point) noexcept {
 gf::Control::Ptr deepest_at(const gf::Control::Ptr &control, gf::Point point) {
     if (!(*control).visible.read() || !holds((*control).absolute_bounds(), point))
         return nullptr;
-    const std::span<const gf::Control::Ptr> children = (*control).children();
+    const gf::Control::ChildView children = (*control).children();
     for (std::size_t index = children.size(); index > 0U; --index) {
         const gf::Control::Ptr found = deepest_at(children[index - 1U], point);
         if (found)
@@ -44,7 +44,7 @@ gf::Control::Ptr find_by_id(const gf::Control::Ptr &control, std::string_view id
 }
 
 void append_leaves(const gf::Control::Ptr &control, bool include_self, std::vector<gf::Control::Ptr> &out) {
-    const std::span<const gf::Control::Ptr> children = (*control).children();
+    const gf::Control::ChildView children = (*control).children();
     if (children.empty()) {
         if (include_self)
             out.push_back(control);
@@ -114,7 +114,7 @@ void SpecimenStage::show_page(std::size_t index) {
             const gf::Control::Ptr next = on_page.back();
             on_page.pop_back();
             found = next == chosen;
-            const std::span<const gf::Control::Ptr> children = (*next).children();
+            const gf::Control::ChildView children = (*next).children();
             on_page.insert(on_page.end(), children.begin(), children.end());
         }
         if (!found)

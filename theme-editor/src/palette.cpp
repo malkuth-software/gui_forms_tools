@@ -5,6 +5,7 @@
 #include "sheet_compiler.hpp"
 #include "specimen_stage.hpp"
 #include "code_editor/theme_bridge.hpp"
+#include <stx_json/json.hpp>
 #include <algorithm>
 #include <charconv>
 #include <chrono>
@@ -109,24 +110,20 @@ struct LoadedSource final {
     std::string sheet_path{};
 };
 
-// The quoted string after `"path"` inside the manifest's `"sheet"` object,
-// or empty: enough to name the sheet for findings; the theme compiler
-// reads the manifest itself.
+// The manifest's `sheet.path`, read with stx_json, or empty when the
+// manifest is not a JSON object or names none: enough to name the sheet
+// for findings; the theme compiler reads and checks the manifest itself.
 std::string manifest_sheet_path(std::string_view manifest) {
-    const std::size_t sheet = manifest.find("\"sheet\"");
-    if (sheet == std::string_view::npos)
+    stx_json::ReadResult result = stx_json::read(manifest);
+    const stx_json::Document *const document = result.document();
+    if (document == nullptr)
         return std::string();
-    const std::size_t key = manifest.find("\"path\"", sheet);
-    if (key == std::string_view::npos)
-        return std::string();
-    const std::size_t open = manifest.find('"', key + 6U);
-    if (open == std::string_view::npos)
-        return std::string();
-    const std::size_t close = manifest.find('"', open + 1U);
-    if (close == std::string_view::npos)
-        return std::string();
-    const std::string result(manifest.substr(open + 1U, close - open - 1U));
-    return result;
+    const std::optional<stx_json::ValueRef> sheet = (*document).member((*document).root(), "sheet");
+    const std::optional<stx_json::ValueRef> path =
+        sheet.has_value() ? (*document).member(*sheet, "path") : std::nullopt;
+    const std::optional<std::string_view> text = path.has_value() ? (*document).string(*path) : std::nullopt;
+    const std::string result_path = text.has_value() ? std::string(*text) : std::string();
+    return result_path;
 }
 
 // A theme package directory: theme.json as the manifest and every other

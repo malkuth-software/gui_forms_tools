@@ -18,7 +18,8 @@ A GUI.Forms theme-sheet editor:
   (`built_in_themes()`), Classic among them. A new sheet starts on Depth.
   Save records the base in `theme.json` beside the sheet (`"base"`, and
   `"base-variant": "color"` for Color), so the folder loads as a theme
-  package on that base; a package's own `theme.json` is never replaced, and
+  package on that base (read and written with the SDK's stx_json); a
+  package's own `theme.json`, or one that is not JSON, is never replaced, and
   one folder's manifest names one sheet. Opening a sheet takes the base its
   `theme.json` names, and a sheet without one stands alone. Changing the
   base compiles again, so the specimen and the rule highlights follow it.

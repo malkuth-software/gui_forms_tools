@@ -4,15 +4,17 @@
 #pragma once
 
 // A tool call's arguments: one JSON object, of which the converter's tools
-// read only string and number members. Nested objects and arrays are
-// skipped (to a bounded depth), so a client may send members a tool does
-// not read.
+// read only string and number members. The object is read by stx_json (the
+// SDK's JSON reader); nested objects and arrays are allowed to a bounded
+// depth, so a client may send members a tool does not read. A name given
+// twice keeps its first member.
+
+#include <stx_json/json.hpp>
 
 #include <cstddef>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace winforms_converter {
 
@@ -35,17 +37,7 @@ public:
     [[nodiscard]] std::optional<double> number(std::string_view name) const;
 
 private:
-    struct Member final {
-        std::string name{};
-        bool is_text{};
-        bool is_number{};
-        std::string text{};
-        double number{};
-    };
-
-    [[nodiscard]] const Member* find(std::string_view name) const noexcept;
-
-    std::vector<Member> members_{};
+    stx_json::Document document_{};
     std::string error_{};
 };
 

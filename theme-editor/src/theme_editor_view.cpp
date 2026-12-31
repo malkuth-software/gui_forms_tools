@@ -240,7 +240,9 @@ void ThemeEditorView::open_file(const std::filesystem::path &path) {
     base_ = named.base.has_value() ? *named.base : standing_alone();
     show_base();
     static_cast<void>(compile());
-    if (!named.unknown.empty())
+    if (named.malformed)
+        report("theme.json beside the sheet is not a JSON object; the sheet stands alone.");
+    else if (!named.unknown.empty())
         report("theme.json names the base " + named.unknown +
                ", which GUI.Forms does not register; the sheet stands alone.");
 }
@@ -268,9 +270,14 @@ void ThemeEditorView::save_to(const std::filesystem::path &path) {
     // The base goes in theme.json beside the sheet, unless a package's own
     // manifest is there.
     const bool recorded = write_manifest_base(path, text, base_);
-    report("Saved " + utf8_of(path) +
-           (recorded ? " on " + base_.title + " (theme.json)"
-                     : "; theme.json there is a package's own, so the base is not recorded"));
+    std::string line = "Saved " + utf8_of(path);
+    if (recorded)
+        line += " on " + base_.title + " (theme.json)";
+    else if (read_manifest_base(path).malformed)
+        line += "; theme.json there is not a JSON object, so it is left as it is and the base is not recorded";
+    else
+        line += "; theme.json there is a package's own, so the base is not recorded";
+    report(line);
 }
 
 const SheetVerdict &ThemeEditorView::compile() {

@@ -329,6 +329,19 @@ void verify_base_picker() {
     const std::string manifest((std::istreambuf_iterator<char>(kept)), std::istreambuf_iterator<char>());
     check(manifest.find("\"other\"") != std::string::npos, "A package's own manifest is never replaced");
     kept.close();
+    {
+        std::ofstream broken(directory / "theme.json", std::ios::binary | std::ios::trunc);
+        broken << "{\"base\": \"none\", ";
+    }
+    (*view).save_to(path);
+    std::ifstream left(directory / "theme.json", std::ios::binary);
+    const std::string unread((std::istreambuf_iterator<char>(left)), std::istreambuf_iterator<char>());
+    check(unread == "{\"base\": \"none\", ", "A manifest that is not a JSON object is never replaced");
+    left.close();
+    (*view).choose_base(te::new_sheet_base());
+    (*view).open_file(path);
+    check((*view).base().kind == te::BaseKind::none && label_contains(*(*view).info_label(), "not a JSON object"),
+          "A malformed manifest is reported and the sheet stands alone");
     std::filesystem::remove_all(directory);
 }
 

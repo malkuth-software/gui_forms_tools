@@ -9,9 +9,10 @@
 //
 // Saving writes theme.json when the folder has none or the editor wrote
 // the one there (its `"provenance"` is the editor's); a package's own
-// manifest is never replaced, and the base is then not recorded. Opening
-// reads the base from theme.json when it names the opened sheet; a sheet
-// without one stands alone.
+// manifest is never replaced, nor is one that is not a JSON object, and
+// the base is then not recorded. Opening reads the base from theme.json
+// when it names the opened sheet; a sheet without one stands alone. The
+// manifest is read and written with stx_json, the SDK's JSON package.
 #include "theme_base.hpp"
 #include <filesystem>
 #include <optional>
@@ -28,13 +29,12 @@ inline constexpr std::string_view editor_manifest_provenance = "theme-editor";
 [[nodiscard]] std::string sheet_manifest(std::string_view sheet_file, std::string_view sheet_bytes,
                                          const ThemeBaseChoice &base);
 
-// A top-level member of the JSON object `text`: its raw value text (a
-// string's without its quotes, unescaped only for \" and \\), or none.
-[[nodiscard]] std::optional<std::string> manifest_member(std::string_view text, std::string_view key);
-
 // What theme.json in `sheet`'s folder says of the sheet's base.
 struct ManifestBase final {
-    // Whether theme.json exists there and names `sheet` as its sheet.
+    // Whether theme.json exists there, and whether it is one JSON object.
+    bool present{};
+    bool malformed{};
+    // Whether it names `sheet` as its sheet.
     bool names_sheet{};
     // Whether the editor wrote it.
     bool written_by_editor{};

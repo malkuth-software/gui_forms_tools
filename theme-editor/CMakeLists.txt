@@ -65,7 +65,7 @@ add_library(theme_editor_core STATIC
   src/palette.cpp)
 target_include_directories(theme_editor_core PUBLIC src)
 target_link_libraries(theme_editor_core PUBLIC swiftedit_code_editor malkuth_branding GUIForms::Application
-                      stx_png::stx_png Threads::Threads)
+                      stx_png::stx_png stx_json::stx_json Threads::Threads)
 gui_forms_add_form(theme_editor_core forms/specimen_choices.form CLASS ChoicesPage NAMESPACE theme_editor DERIVED)
 gui_forms_add_form(theme_editor_core forms/specimen_values.form CLASS ValuesPage NAMESPACE theme_editor DERIVED)
 

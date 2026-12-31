@@ -32,7 +32,9 @@ add_library(winforms_converter_core STATIC
   src/winforms_mapping.cpp
   src/winforms_project.cpp)
 target_include_directories(winforms_converter_core PUBLIC src)
-target_link_libraries(winforms_converter_core PUBLIC GUIForms::Application)
+# stx_json reads the tool calls' arguments (tool_arguments.hpp); the SDK
+# ships it and GUIForms' config finds it.
+target_link_libraries(winforms_converter_core PUBLIC GUIForms::Application stx_json::stx_json)
 
 # The headless preview and the tools' registration with GUI.Forms' model
 # tools (served when the program runs with --mcp).

@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Joshuah Rainstar
 #include "sheet_manifest.hpp"
 #include "sheet_compiler.hpp"
+#include <stx_json/json.hpp>
+#include <stx_json/writer.hpp>
 #include <cstddef>
 #include <fstream>
 #include <iterator>
@@ -51,55 +53,14 @@ BaseSpelling spelling_of(const ThemeBaseChoice &base) {
     return spelled;
 }
 
-std::size_t skip_space(std::string_view text, std::size_t at) noexcept {
-    while (at < text.size() && (text[at] == ' ' || text[at] == '\t' || text[at] == '\r' || text[at] == '\n'))
-        ++at;
-    return at;
-}
-
-// The end of the string starting at `at` (a '"'), past its closing quote;
-// its text, \" and \\ unescaped, into `value`.
-std::size_t read_string(std::string_view text, std::size_t at, std::string &value) {
-    value.clear();
-    std::size_t index = at + 1U;
-    while (index < text.size() && text[index] != '"') {
-        if (text[index] == '\\' && index + 1U < text.size()) {
-            ++index;
-        }
-        value.push_back(text[index]);
-        ++index;
-    }
-    return index < text.size() ? index + 1U : text.size();
-}
-
-// The end of the value starting at `at`: a string, or anything up to the
-// ',' or '}' at its own depth.
-std::size_t skip_value(std::string_view text, std::size_t at) {
-    std::size_t depth = 0U;
-    std::size_t index = at;
-    std::string ignored{};
-    while (index < text.size()) {
-        const char character = text[index];
-        if (character == '"') {
-            index = read_string(text, index, ignored);
-            if (depth == 0U)
-                return index;
-            continue;
-        }
-        if (character == '{' || character == '[')
-            ++depth;
-        if (character == '}' || character == ']') {
-            if (depth == 0U)
-                return index;
-            --depth;
-            if (depth == 0U)
-                return index + 1U;
-        }
-        if (character == ',' && depth == 0U)
-            return index;
-        ++index;
-    }
-    return index;
+// The string member `name` of `object`, borrowed from `document`; none when
+// it is absent or not a string.
+std::optional<std::string_view> member_text(const stx_json::Document &document, stx_json::ValueRef object,
+                                            std::string_view name) {
+    const std::optional<stx_json::ValueRef> value = document.member(object, name);
+    if (!value.has_value())
+        return std::nullopt;
+    return document.string(*value);
 }
 
 std::string text_of(const std::filesystem::path &path) {
@@ -118,43 +79,27 @@ std::string utf8_name(const std::filesystem::path &path) {
 
 std::string sheet_manifest(std::string_view sheet_file, std::string_view sheet_bytes, const ThemeBaseChoice &base) {
     const BaseSpelling spelled = spelling_of(base);
-    std::string manifest = "{\n  \"format\": \"gui-forms-theme/2\",\n  \"name\": \"" + package_name_of(sheet_file) + "\",\n";
-    manifest += "  \"version\": \"1.0.0\",\n  \"engine\": \">=0.3\",\n  \"provenance\": \"";
-    manifest += editor_manifest_provenance;
-    manifest += "\",\n  \"base\": \"" + spelled.base + "\",\n";
+    std::string manifest{};
+    stx_json::Writer writer(manifest);
+    writer.begin_object();
+    writer.member_string("format", "gui-forms-theme/2");
+    writer.member_string("name", package_name_of(sheet_file));
+    writer.member_string("version", "1.0.0");
+    writer.member_string("engine", ">=0.3");
+    writer.member_string("provenance", editor_manifest_provenance);
+    writer.member_string("base", spelled.base);
     if (!spelled.variant.empty())
-        manifest += "  \"base-variant\": \"" + spelled.variant + "\",\n";
-    manifest += "  \"sheet\": {\"path\": \"" + package_sheet_path(sheet_file) + "\", \"sha256\": \"";
-    manifest += gf::sha256_hex(gf::sha256_of_text(sheet_bytes));
-    manifest += "\"}\n}\n";
+        writer.member_string("base-variant", spelled.variant);
+    writer.key("sheet");
+    writer.begin_object();
+    writer.member_string("path", package_sheet_path(sheet_file));
+    writer.member_string("sha256", gf::sha256_hex(gf::sha256_of_text(sheet_bytes)));
+    writer.end_object();
+    writer.end_object();
+    if (!writer.complete())
+        throw std::runtime_error("Cannot write the manifest for " + std::string(sheet_file));
+    manifest.push_back('\n');
     return manifest;
-}
-
-std::optional<std::string> manifest_member(std::string_view text, std::string_view key) {
-    std::size_t index = skip_space(text, 0U);
-    if (index >= text.size() || text[index] != '{')
-        return std::nullopt;
-    index = skip_space(text, index + 1U);
-    std::string name{};
-    while (index < text.size() && text[index] == '"') {
-        index = skip_space(text, read_string(text, index, name));
-        if (index >= text.size() || text[index] != ':')
-            return std::nullopt;
-        const std::size_t start = skip_space(text, index + 1U);
-        const std::size_t end = skip_value(text, start);
-        if (name == key) {
-            if (start < text.size() && text[start] == '"') {
-                std::string value{};
-                static_cast<void>(read_string(text, start, value));
-                return value;
-            }
-            return std::string(text.substr(start, end - start));
-        }
-        index = skip_space(text, end);
-        if (index < text.size() && text[index] == ',')
-            index = skip_space(text, index + 1U);
-    }
-    return std::nullopt;
 }
 
 ManifestBase read_manifest_base(const std::filesystem::path &sheet) {
@@ -163,24 +108,33 @@ ManifestBase read_manifest_base(const std::filesystem::path &sheet) {
     std::error_code ignored{};
     if (!std::filesystem::is_regular_file(manifest_path, ignored))
         return found;
+    found.present = true;
     const std::string text = text_of(manifest_path);
-    const std::optional<std::string> provenance = manifest_member(text, "provenance");
+    stx_json::ReadResult result = stx_json::read(text);
+    const stx_json::Document *const document = result.document();
+    if (document == nullptr || !(*document).is((*document).root(), stx_json::Kind::object)) {
+        found.malformed = true;
+        return found;
+    }
+    const stx_json::Document &manifest = *document;
+    const stx_json::ValueRef root = manifest.root();
+    const std::optional<std::string_view> provenance = member_text(manifest, root, "provenance");
     found.written_by_editor = provenance.has_value() && *provenance == editor_manifest_provenance;
-    const std::optional<std::string> sheet_member = manifest_member(text, "sheet");
-    const std::optional<std::string> path =
-        sheet_member.has_value() ? manifest_member(*sheet_member, "path") : std::nullopt;
+    const std::optional<stx_json::ValueRef> sheet_member = manifest.member(root, "sheet");
+    const std::optional<std::string_view> path =
+        sheet_member.has_value() ? member_text(manifest, *sheet_member, "path") : std::nullopt;
     found.names_sheet = path.has_value() && *path == package_sheet_path(utf8_name(sheet));
     if (!found.names_sheet)
         return found;
-    const std::optional<std::string> base = manifest_member(text, "base");
-    if (!base.has_value())
+    const std::optional<std::string_view> named = member_text(manifest, root, "base");
+    if (!named.has_value())
         return found;
-    const std::optional<std::string> variant = manifest_member(text, "base-variant");
-    std::optional<ThemeBaseChoice> choice = base_named(*base);
+    const std::optional<std::string_view> variant = member_text(manifest, root, "base-variant");
+    std::optional<ThemeBaseChoice> choice = base_named(*named);
     if (choice.has_value() && (*choice).kind == BaseKind::depth && variant.has_value() && *variant == "color")
         choice = base_named("color");
     if (!choice.has_value())
-        found.unknown = *base;
+        found.unknown = std::string(*named);
     found.base = choice;
     return found;
 }

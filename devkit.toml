@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Required Notice: Copyright (c) 2026 Joshuah Rainstar
+#
+# The GUI.Forms tools' GUI.Forms pin: the major only, with two floors (the
+# devkit harness's harness/harness/resolve_gui_forms.py reads it).
+#
+# A build takes the newest green GUI.Forms build within the major that is at
+# least `minimum` and, with `minimum_revision`, is that commit or descends
+# from it; it links that build's prebuilt SDK (.sdk/gui-forms-sdk) and never
+# compiles GUI.Forms (the devkit's build guard stops a build that would).
+# GUI.Forms makes no breaking change within a major, so any such build has
+# the API the tools use. Raise `minimum` or `minimum_revision` in the same
+# commit that first uses newer API.
+[gui_forms]
+repository = "malkuth-software/gui_forms"
+major = 1
+minimum = "1.0.6"
+# The GUI.Forms commit that adds ThemeCompileOptions::base_theme and
+# bare_base and a manifest's `base`, which the theme editor's base picker
+# and its saved theme.json use. GUI.Forms gains API
+# without a version bump, so the version floor alone would admit an older
+# build.
+minimum_revision = "75a2426279525c755d691f56ed52950c09540243"
+# "main": the newest build-<sha> pre-release carrying every platform's SDK and
+# cache; "stable": the newest v<major>.* release.
+channel = "main"
+# The platforms whose SDK and cache a candidate must carry.
+platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]

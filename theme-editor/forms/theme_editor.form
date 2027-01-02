@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+     Required Notice: Copyright (c) 2026 Joshuah Rainstar -->
+<!-- The theme editor's window: one view, built in code, holds the specimen
+   (left), the Compile bar and the rule text (right). Its look is the
+   theme_editor package; what the specimen wears is the sheet being edited. -->
+<form xmlns="urn:gui-forms:form:1" id="theme-editor.window"
+    text="Theme Editor - MALKUTH SOFTWARE CONSULTING"
+    client-size="1280 800">
+
+  <theme-editor-view id="theme-editor.view"/>
+</form>

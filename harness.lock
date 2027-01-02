@@ -1,0 +1,8 @@
+# The harness the GUI.Forms tools build with: the GUI.Forms devkit
+# (gui_forms_devkit), whose harness/ holds the GUI.Forms resolver, the build
+# guard and the toolchain and runtime tools. Check it out at .devkit/, or give
+# GUI_FORMS_DEVKIT_HARNESS_ROOT a gui_forms_devkit's harness/. Bump with:
+#   python3 .devkit/harness/harness/lock.py bump --to <ref>
+[harness]
+repository = "malkuth-software/gui_forms_devkit"
+commit = "ee64fa0b3fd23f05a97a8602506c9f2640abd2fd"

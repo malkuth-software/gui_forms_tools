@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+   Required Notice: Copyright (c) 2026 Joshuah Rainstar */
+/* The theme editor's own theme, over GUI.Theme. The sheet being edited is
+   not this one: it is compiled on its own and worn only by the specimen.
+   The editor's controls are made in code, so classes name them. Every
+   colour is one of GUI.Theme's roles, so the light, dark and high-contrast
+   variants follow it. */
+
+.status-line { color: role(ink-on-chrome); }
+.licence-line { color: role(muted-ink-on-paper); }
+.verdict { color: role(ink-on-chrome); }
+.verdict-legal { color: role(success-on-paper); }
+.verdict-refused { color: role(signal-on-paper); }

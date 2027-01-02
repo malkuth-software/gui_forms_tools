@@ -1,0 +1,12 @@
+{
+  "pin_note": "The theme editor's pin besides GUI.Forms (whose pin is the repository's devkit.toml). gfedit.revision is the FetchContent GIT_TAG CMakeLists.txt reads: gfedit main d49f173 (2026-12-29), built against GUI.Forms 1.0. Its code editor (swiftedit_code_editor: CodeEditor, its overview strip and the theme engine bridge) and its highlighter (swiftedit_highlight: gfedit's own CSS and XML lexers) come from the module named here.",
+  "gfedit": {
+    "repository": "https://github.com/malkuth-software/gfedit.git",
+    "revision": "d49f1738b9823ae492b9ea1b505a3f9352d3054f",
+    "provides": [
+      "swiftedit_highlight",
+      "swiftedit_code_editor"
+    ],
+    "module": "cmake/SwiftEditCodeEditor.cmake"
+  }
+}

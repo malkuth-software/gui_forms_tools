@@ -1,0 +1,12 @@
+# The harness workspace: the devkit harness, the prebuilt GUI.Forms SDK, the
+# build trees and the compiler cache sit inside the checkout.
+/.devkit/
+/.sdk/
+/.build/
+/.ccache/
+/.ci/
+/.toolchain/
+/cache-manifest.json
+/gui-forms-cache-*.tar.gz
+build*/
+__pycache__/
